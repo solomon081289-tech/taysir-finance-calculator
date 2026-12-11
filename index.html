@@ -48,8 +48,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
   <h2>Калькулятор без первого взноса</h2>
   <div class="field">
     <div class="labelrow"><label for="cost0">Себестоимость товара</label><span class="value" id="cost0Label">100 000 ₽</span></div>
-    <input id="cost0" type="range" min="5000" max="1000000" step="1000" value="100000">
-    <div class="rangehint"><span>5 000 ₽</span><span>1 000 000 ₽</span></div>
+    <input id="cost0" type="number" inputmode="numeric" min="5000" max="1000000" step="1" value="100000" aria-label="Введите себестоимость товара в рублях">
   </div>
   <div class="field">
     <div class="labelrow"><label for="term0">Срок</label></div>
@@ -67,13 +66,11 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
   <h2>Калькулятор со взносом</h2>
   <div class="field">
     <div class="labelrow"><label for="cost1">Себестоимость товара</label><span class="value" id="cost1Label">100 000 ₽</span></div>
-    <input id="cost1" type="range" min="5000" max="1000000" step="1000" value="100000">
-    <div class="rangehint"><span>5 000 ₽</span><span>1 000 000 ₽</span></div>
+    <input id="cost1" type="number" inputmode="numeric" min="5000" max="1000000" step="1" value="100000" aria-label="Введите себестоимость товара в рублях">
   </div>
   <div class="field">
     <div class="labelrow"><label for="down">Первый взнос</label><span class="value" id="downLabel">25 000 ₽</span></div>
-    <input id="down" type="range" min="0" max="100000" step="500" value="25000">
-    <div class="rangehint"><span>0 ₽</span><span id="downMax">100 000 ₽</span></div>
+    <input id="down" type="number" inputmode="numeric" min="0" max="100000" step="1" value="25000" aria-label="Введите сумму первого взноса в рублях">
   </div>
   <div class="field">
     <div class="labelrow"><label for="term1">Срок</label></div>
@@ -124,7 +121,8 @@ fillTerms('term0');
 fillTerms('term1');
 
 function calculateWithoutDownPayment() {
-  const cost = Number($('cost0').value);
+  const costInput = $('cost0');
+  const cost = Math.min(1000000, Math.max(5000, Number(costInput.value) || 5000));
   const term = Number($('term0').value);
   const rate = rates[term];
   const debt = cost * (1 + rate * term);
@@ -141,12 +139,11 @@ function calculateWithoutDownPayment() {
 }
 
 function calculateWithDownPayment() {
-  const cost = Number($('cost1').value);
+  const costInput = $('cost1');
+  const cost = Math.min(1000000, Math.max(5000, Number(costInput.value) || 5000));
   const downInput = $('down');
   downInput.max = String(cost);
-  if (Number(downInput.value) > cost) downInput.value = String(cost);
-
-  const down = Math.min(Number(downInput.value), cost);
+  const down = Math.min(cost, Math.max(0, Number(downInput.value) || 0));
   const term = Number($('term1').value);
   const rate = rates[term];
   const financed = Math.max(0, cost - down);
@@ -157,7 +154,6 @@ function calculateWithDownPayment() {
 
   $('cost1Label').textContent = fmt(cost);
   $('downLabel').textContent = fmt(down);
-  $('downMax').textContent = fmt(cost);
   $('payment1').textContent = fmt(payment);
   $('total1').textContent = fmt(total);
   $('monthly1').textContent = pct(rate);
@@ -166,8 +162,20 @@ function calculateWithDownPayment() {
 }
 
 $('cost0').addEventListener('input', calculateWithoutDownPayment);
+$('cost0').addEventListener('change', () => {
+  $('cost0').value = String(Math.min(1000000, Math.max(5000, Number($('cost0').value) || 5000)));
+  calculateWithoutDownPayment();
+});
 $('term0').addEventListener('change', calculateWithoutDownPayment);
 $('cost1').addEventListener('input', calculateWithDownPayment);
+$('cost1').addEventListener('change', () => {
+  $('cost1').value = String(Math.min(1000000, Math.max(5000, Number($('cost1').value) || 5000)));
+  calculateWithDownPayment();
+});
+$('down').addEventListener('change', () => {
+  $('down').value = String(Math.min(Number($('cost1').value) || 5000, Math.max(0, Number($('down').value) || 0)));
+  calculateWithDownPayment();
+});
 $('down').addEventListener('input', calculateWithDownPayment);
 $('term1').addEventListener('change', calculateWithDownPayment);
 
