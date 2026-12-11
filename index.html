@@ -108,7 +108,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
       <input id="ecost" type="number" inputmode="numeric" min="5000" max="1000000" step="1" value="100000" aria-label="Себестоимость электроники в рублях">
     </div>
     <div class="field">
-      <div class="labelrow"><label for="edownInput">Первоначальный взнос</label><span class="value" id="edownMinLabel">0 ₽</span></div>
+      <div class="labelrow"><label for="edownInput">Первоначальный взнос, ₽</label><span class="value" id="edownMinLabel">0 ₽</span></div>
       <input id="edownInput" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="0" aria-label="Первоначальный взнос за электронику в рублях">
       <div class="note" id="edownRule">Минимальный взнос определяется автоматически по себестоимости.</div>
     </div>
@@ -117,7 +117,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
       <select id="eterm"></select>
     </div>
     <div class="results">
-      <div class="result"><span>Ставка за месяц</span><strong id="erate">—</strong></div>
+      <div class="result" hidden><span>Ставка за месяц</span><strong id="erate">—</strong></div>
       <div class="result"><span>Первоначальный взнос</span><strong id="edown">—</strong></div>
       <div class="result"><span>Итоговая стоимость</span><strong id="eprice">—</strong></div>
       <div class="result" hidden><span>Остаток после взноса</span><strong id="ebalance">—</strong></div>
@@ -262,7 +262,8 @@ function calculateElectronics(){
   $('edownMinLabel').textContent='Минимум: '+fmt(minDown);
   $('edownRule').textContent=ruleText+' Сумму можно увеличить, но нельзя установить ниже минимума.';
   $('erate').textContent=(rate*100).toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
-  $('edown').textContent=fmt(down)+(minDown? ' (минимум '+fmt(minDown)+')':'');
+  const downPercent=cost>0?(down/cost)*100:0;
+  $('edown').textContent=downPercent.toLocaleString('ru-RU',{maximumFractionDigits:1})+'%';
   $('eprice').textContent=fmt(markedPrice);
   $('ebalance').textContent=fmt(balance);
   $('epayment').textContent=fmt(payment);
