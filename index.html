@@ -275,19 +275,20 @@ function getElectronicsMinimumDown(cost){
 function calculateElectronics(commitInput=false){
   const rawCost=$('ecost').value.trim();
   const rawTerm=$('eterm').value;
-  if(rawCost==='' || rawTerm===''){
+  if(rawCost===''){
     $('ecostLabel').textContent='—';
     $('edownMinLabel').textContent='Минимум: —';
+    $('edownRule').textContent='Минимальный взнос определяется автоматически по себестоимости.';
     $('epayment').textContent='—';
     $('etotal').textContent='—';
     $('einstallments').textContent='—';
     $('ebalance').textContent='—';
     $('eover').textContent='—';
+    $('edownInput').min='0';
+    $('edownInput').value='';
     return;
   }
   const cost=clampCost(rawCost);
-  const term=Number(rawTerm);
-  const rate=electronicsRates[term];
   const minDown=getElectronicsMinimumDown(cost);
   const downInput=$('edownInput');
   const enteredText=downInput.value.trim();
@@ -295,12 +296,10 @@ function calculateElectronics(commitInput=false){
   downInput.max=String(cost);
   const enteredDown=enteredText===''?minDown:Number(enteredText);
   const down=Math.min(cost,Math.max(minDown,Number.isFinite(enteredDown)?enteredDown:minDown));
-  if(commitInput && enteredText!=='') downInput.value=String(down);
-  const markedPrice=cost*(1+rate*term);
-  const balance=Math.max(0,markedPrice-down);
-  const payment=round50(balance/term);
-  const installments=payment*term;
-  const total=down+installments;
+  // Обязательный взнос по регламенту сразу отображается при вводе себестоимости.
+  if(minDown>0 && (enteredText==='' || Number(enteredText)<minDown)) downInput.value=String(minDown);
+  else if(commitInput && enteredText!=='') downInput.value=String(down);
+
   const ruleText=cost>=150000?'Обязательный минимум: 25% от себестоимости.':cost>59999?'Обязательный минимум: 20% от себестоимости.':'Первоначальный взнос не обязателен.';
   $('ecostLabel').textContent=fmt(cost);
   $('edownMinLabel').textContent='Минимум: '+fmt(minDown);
@@ -310,10 +309,25 @@ function calculateElectronics(commitInput=false){
     : cost>59999
       ? '1 поручитель. Минимальный взнос: 20% от себестоимости товара.'
       : '';
+
+  if(!validTerm(rawTerm)){
+    $('epayment').textContent='—';
+    $('etotal').textContent='—';
+    $('einstallments').textContent='—';
+    $('ebalance').textContent='—';
+    $('eover').textContent='—';
+    return;
+  }
+  const term=Number(rawTerm);
+  const rate=electronicsRates[term];
+  const markedPrice=cost*(1+rate*term);
+  const balance=Math.max(0,markedPrice-down);
+  const payment=round50(balance/term);
+  const installments=payment*term;
+  const total=down+installments;
   $('erate').textContent=(rate*100).toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
   const downPercent=cost>0?(down/cost)*100:0;
   $('edown').textContent=downPercent.toLocaleString('ru-RU',{maximumFractionDigits:1})+'%';
-  // Итоговая стоимость товара скрыта в интерфейсе; сумма по договору остаётся видимой.
   $('ebalance').textContent=fmt(balance);
   $('epayment').textContent=fmt(payment);
   $('einstallments').textContent=fmt(installments);
