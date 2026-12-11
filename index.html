@@ -183,6 +183,11 @@ function validTerm(value){
   const term=Number(value);
   return value!=='' && Number.isInteger(term) && term>=3 && term<=12;
 }
+// При фокусе выделяем всё текущее значение: следующий ввод заменяет его, как в Excel.
+function bindReplaceOnFocus(id){
+  const field=$(id);
+  field.addEventListener('focus',()=>field.select());
+}
 function bindTermInput(id,calculate){
   const field=$(id);
   field.addEventListener('focus',()=>field.select());
@@ -334,6 +339,10 @@ function calculateElectronics(commitInput=false){
   $('etotal').textContent=fmt(total);
   $('eover').textContent=fmt(total-cost);
 }
+bindReplaceOnFocus('productCost');
+bindReplaceOnFocus('productDown');
+bindReplaceOnFocus('ecost');
+bindReplaceOnFocus('edownInput');
 $('productCost').addEventListener('input',calculateProducts);
 $('productCost').addEventListener('change',()=>{if($('productCost').value.trim()!=='') $('productCost').value=String(clampCost($('productCost').value));calculateProducts();});
 $('productDown').addEventListener('input',calculateProducts);
