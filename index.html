@@ -67,8 +67,8 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
     <section class="card" id="productsCalculator">
       <h2>Товары · Расчёт рассрочки</h2>
       <div class="field">
-        <div class="labelrow"><label for="productCost">Себестоимость товара</label><span class="value" id="productCostLabel">100 000 ₽</span></div>
-        <input id="productCost" type="number" inputmode="numeric" min="5000" max="1000000" step="1" value="100000" aria-label="Себестоимость товара в рублях">
+        <div class="labelrow"><label for="productCost">Себестоимость товара</label><span class="value" id="productCostLabel">—</span></div>
+        <input id="productCost" type="number" inputmode="numeric" min="5000" max="1000000" step="1" placeholder="Введите себестоимость" value="" aria-label="Себестоимость товара в рублях">
       </div>
       <div class="field">
         <div class="labelrow"><label for="productDown">Первоначальный взнос, ₽</label><span class="value" id="productDownLabel">0 ₽</span></div>
@@ -90,8 +90,8 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
   <section class="card">
     <h2>Электроника · Отдельный расчёт</h2>
     <div class="field">
-      <div class="labelrow"><label for="ecost">Себестоимость электроники</label><span class="value" id="ecostLabel">100 000 ₽</span></div>
-      <input id="ecost" type="number" inputmode="numeric" min="5000" max="1000000" step="1" value="100000" aria-label="Себестоимость электроники в рублях">
+      <div class="labelrow"><label for="ecost">Себестоимость электроники</label><span class="value" id="ecostLabel">—</span></div>
+      <input id="ecost" type="number" inputmode="numeric" min="5000" max="1000000" step="1" placeholder="Введите себестоимость" value="" aria-label="Себестоимость электроники в рублях">
     </div>
     <div class="field">
       <div class="labelrow"><label for="edownInput">Первоначальный взнос, ₽</label><span class="value" id="edownMinLabel">0 ₽</span></div>
@@ -181,6 +181,12 @@ function monthLabel(month){
 }
 function fillTerms(id,min,max,selected){
   const select=$(id);
+  const placeholder=document.createElement('option');
+  placeholder.value='';
+  placeholder.textContent='Выберите срок';
+  placeholder.selected=true;
+  placeholder.disabled=true;
+  select.appendChild(placeholder);
   for(let m=min;m<=max;m++){
     const option=document.createElement('option');
     option.value=String(m);
@@ -189,8 +195,8 @@ function fillTerms(id,min,max,selected){
     select.appendChild(option);
   }
 }
-fillTerms('productTerm',3,12,6);
-fillTerms('eterm',3,12,6);
+fillTerms('productTerm',3,12,null);
+fillTerms('eterm',3,12,null);
 
 function updateProductGuaranteeRule(cost){
   $('productGuaranteeRule').textContent = cost>=300000
@@ -213,8 +219,18 @@ function setCategory(category){
 $('tabProducts').addEventListener('click',()=>setCategory('products'));
 $('tabElectronics').addEventListener('click',()=>setCategory('electronics'));
 function calculateProducts(){
-  const cost=clampCost($('productCost').value);
-  const term=Number($('productTerm').value);
+  const rawCost=$('productCost').value.trim();
+  const rawTerm=$('productTerm').value;
+  if(rawCost==='' || rawTerm===''){
+    $('productCostLabel').textContent='—';
+    $('productDownLabel').textContent='—';
+    $('productPayment').textContent='—';
+    $('productTotal').textContent='—';
+    $('productOver').textContent='—';
+    return;
+  }
+  const cost=clampCost(rawCost);
+  const term=Number(rawTerm);
   const downInput=$('productDown');
   const minDown=cost>=300000?Math.ceil(cost*0.20):0;
   downInput.min=String(minDown);
@@ -252,8 +268,20 @@ function getElectronicsMinimumDown(cost){
   return 0;
 }
 function calculateElectronics(commitInput=false){
-  const cost=clampCost($('ecost').value);
-  const term=Number($('eterm').value);
+  const rawCost=$('ecost').value.trim();
+  const rawTerm=$('eterm').value;
+  if(rawCost==='' || rawTerm===''){
+    $('ecostLabel').textContent='—';
+    $('edownMinLabel').textContent='Минимум: —';
+    $('epayment').textContent='—';
+    $('etotal').textContent='—';
+    $('einstallments').textContent='—';
+    $('ebalance').textContent='—';
+    $('eover').textContent='—';
+    return;
+  }
+  const cost=clampCost(rawCost);
+  const term=Number(rawTerm);
   const rate=electronicsRates[term];
   const minDown=getElectronicsMinimumDown(cost);
   const downInput=$('edownInput');
@@ -287,18 +315,17 @@ function calculateElectronics(commitInput=false){
   $('eover').textContent=fmt(total-cost);
 }
 $('productCost').addEventListener('input',calculateProducts);
-$('productCost').addEventListener('change',()=>{$('productCost').value=String(clampCost($('productCost').value));calculateProducts();});
+$('productCost').addEventListener('change',()=>{if($('productCost').value.trim()!=='') $('productCost').value=String(clampCost($('productCost').value));calculateProducts();});
 $('productDown').addEventListener('input',calculateProducts);
 $('productDown').addEventListener('change',calculateProducts);
 $('productTerm').addEventListener('change',calculateProducts);
 $('ecost').addEventListener('input',calculateElectronics);
-$('ecost').addEventListener('change',()=>{$('ecost').value=String(clampCost($('ecost').value));calculateElectronics();});
+$('ecost').addEventListener('change',()=>{if($('ecost').value.trim()!=='') $('ecost').value=String(clampCost($('ecost').value));calculateElectronics();});
 $('edownInput').addEventListener('input',()=>calculateElectronics(false));
 $('edownInput').addEventListener('change',()=>calculateElectronics(true));
 $('eterm').addEventListener('change',calculateElectronics);
 
-calculateProducts();
-calculateElectronics();
+// При открытии калькулятора поля остаются пустыми до ввода себестоимости и срока.
 </script>
 </body>
 </html>
