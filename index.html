@@ -135,12 +135,27 @@ function setMode(mode) {
   $('modeNoDown').setAttribute('aria-selected', String(noDown));
   $('modeWithDown').setAttribute('aria-selected', String(!noDown));
 }
-$('modeNoDown').addEventListener('click', () => setMode('no-down'));
+$('modeNoDown').addEventListener('click', () => {
+  const currentCost = Math.min(1000000, Math.max(5000, Number($('cost1').value) || 5000));
+  if (currentCost > 150000) {
+    setMode('with-down');
+    return;
+  }
+  setMode('no-down');
+});
 $('modeWithDown').addEventListener('click', () => setMode('with-down'));
 
 function calculateWithoutDownPayment() {
   const costInput = $('cost0');
   const cost = Math.min(1000000, Math.max(5000, Number(costInput.value) || 5000));
+  if (cost > 150000) {
+    $('cost1').value = String(cost);
+    const minDown = Math.ceil(cost * 0.20);
+    $('down').value = String(Math.max(minDown, Number($('down').value) || 0));
+    setMode('with-down');
+    calculateWithDownPayment();
+    return;
+  }
   const term = Number($('term0').value);
   const rate = rates[term];
   const debt = cost * (1 + rate * term);
