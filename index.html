@@ -39,6 +39,7 @@ input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #35d07f2
 .result.total strong{color:var(--green);font-size:18px}
 .note{font-size:12px;color:var(--muted);margin-top:13px;line-height:1.5}
 #eguaranteeRule{color:#ff3b30;font-weight:700}
+#productGuaranteeRule{color:#ff3b30;font-weight:700;font-size:14px;margin:18px 2px 0;line-height:1.65}
 .electronics .value{color:#7db4ff}
 .electronics .result.main{background:#173252;border-color:#285b91;color:#dcecff}
 .electronics .result.main strong,.electronics .result.total strong{color:#80b8ff}
@@ -98,7 +99,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
       </div>
     </section>
   </main>
-  
+  <p class="note" id="productGuaranteeRule">Условия по поручителям и первоначальному взносу определяются по себестоимости товара.</p>
 </section>
 
 <section id="electronicsPanel" class="category-panel electronics" hidden>
@@ -196,6 +197,15 @@ fillTerms('term0',3,12,6);
 fillTerms('term1',3,12,6);
 fillTerms('eterm',3,12,6);
 
+function updateProductGuaranteeRule(cost){
+  $('productGuaranteeRule').textContent = cost>=300000
+    ? '2 поручителя. Обязательный первоначальный взнос: минимум 25% от себестоимости товара.'
+    : cost>=150000
+      ? '2 поручителя. Первоначальный взнос не требуется.'
+      : cost>=100000
+        ? '1 поручитель. Первоначальный взнос не требуется.'
+        : 'До 99 900 ₽: поручитель не требуется. Первоначальный взнос не требуется.';
+}
 function setProductMode(mode){
   const noDown=mode==='no-down';
   $('calcWithout').hidden=!noDown;
@@ -225,9 +235,10 @@ $('modeWithDown').addEventListener('click',()=>setProductMode('with-down'));
 
 function calculateProductsNoDown(){
   const cost=clampCost($('cost0').value);
+  updateProductGuaranteeRule(cost);
   if(cost>=300000){
     $('cost1').value=String(cost);
-    const minDown=Math.ceil(cost*0.20);
+    const minDown=Math.ceil(cost*0.25);
     $('down').value=String(Math.max(minDown,Number($('down').value)||0));
     setProductMode('with-down');
     calculateProductsWithDown();
@@ -245,7 +256,8 @@ function calculateProductsNoDown(){
 }
 function calculateProductsWithDown(commitInput=false){
   const cost=clampCost($('cost1').value);
-  const minDown=cost>=300000?Math.ceil(cost*0.20):0;
+  updateProductGuaranteeRule(cost);
+  const minDown=cost>=300000?Math.ceil(cost*0.25):0;
   const downInput=$('down');
   downInput.min=String(minDown);
   downInput.max=String(cost);
