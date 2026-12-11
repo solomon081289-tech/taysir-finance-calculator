@@ -38,6 +38,7 @@ input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #35d07f2
 .result.main strong{color:var(--green);font-size:21px}
 .result.total strong{color:var(--green);font-size:18px}
 .note{font-size:12px;color:var(--muted);margin-top:13px;line-height:1.5}
+#eguaranteeRule{color:#ff3b30;font-weight:700}
 .electronics .value{color:#7db4ff}
 .electronics .result.main{background:#173252;border-color:#285b91;color:#dcecff}
 .electronics .result.main strong,.electronics .result.total strong{color:#80b8ff}
@@ -289,10 +290,10 @@ function calculateElectronics(commitInput=false){
   $('edownMinLabel').textContent='Минимум: '+fmt(minDown);
   $('edownRule').textContent=ruleText+' Сумму можно увеличить, но нельзя установить ниже минимума.';
   $('eguaranteeRule').textContent=cost>=150000
-    ? '2 поручителя. Минимальный первоначальный взнос: 25% от себестоимости товара.'
+    ? '2 поручителя. Минимальный взнос: 25% от себестоимости товара.'
     : cost>59999
-      ? '1 поручитель. Минимальный первоначальный взнос: 20% от себестоимости товара.'
-      : 'Поручитель не требуется. Первоначальный взнос не обязателен.';
+      ? '1 поручитель. Минимальный взнос: 20% от себестоимости товара.'
+      : '';
   $('erate').textContent=(rate*100).toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
   const downPercent=cost>0?(down/cost)*100:0;
   $('edown').textContent=downPercent.toLocaleString('ru-RU',{maximumFractionDigits:1})+'%';
