@@ -216,14 +216,15 @@ function calculateProductsNoDown(){
   $('total0').textContent=fmt(total);
   $('over0').textContent=fmt(total-cost);
 }
-function calculateProductsWithDown(){
+function calculateProductsWithDown(commitInput=false){
   const cost=clampCost($('cost1').value);
   const minDown=cost>150000?Math.ceil(cost*0.20):0;
   const downInput=$('down');
   downInput.min=String(minDown);
   downInput.max=String(cost);
-  const down=Math.min(cost,Math.max(minDown,Number(downInput.value)||0));
-  downInput.value=String(down);
+  const rawDown=downInput.value.trim()===''?minDown:Number(downInput.value);
+  const down=Math.min(cost,Math.max(minDown,Number.isFinite(rawDown)?rawDown:minDown));
+  if(commitInput) downInput.value=String(down);
   const term=Number($('term1').value);
   const rate=productRates[term];
   const financed=Math.max(0,cost-down);
@@ -241,7 +242,7 @@ function getElectronicsMinimumDown(cost){
   if(cost>60000) return Math.ceil(cost*0.20);
   return 0;
 }
-function calculateElectronics(){
+function calculateElectronics(commitInput=false){
   const cost=clampCost($('ecost').value);
   const term=Number($('eterm').value);
   const rate=electronicsRates[term];
@@ -249,9 +250,9 @@ function calculateElectronics(){
   const downInput=$('edownInput');
   downInput.min=String(minDown);
   downInput.max=String(cost);
-  const enteredDown=Number(downInput.value);
+  const enteredDown=downInput.value.trim()===''?minDown:Number(downInput.value);
   const down=Math.min(cost,Math.max(minDown,Number.isFinite(enteredDown)?enteredDown:minDown));
-  downInput.value=String(down);
+  if(commitInput) downInput.value=String(down);
   const markedPrice=cost*(1+rate*term);
   const balance=Math.max(0,markedPrice-down);
   const payment=round50(balance/term);
@@ -276,13 +277,13 @@ $('cost0').addEventListener('change',()=>{$('cost0').value=String(clampCost($('c
 $('term0').addEventListener('change',calculateProductsNoDown);
 $('cost1').addEventListener('input',calculateProductsWithDown);
 $('cost1').addEventListener('change',()=>{$('cost1').value=String(clampCost($('cost1').value));calculateProductsWithDown();});
-$('down').addEventListener('input',calculateProductsWithDown);
-$('down').addEventListener('change',calculateProductsWithDown);
+$('down').addEventListener('input',()=>calculateProductsWithDown(false));
+$('down').addEventListener('change',()=>calculateProductsWithDown(true));
 $('term1').addEventListener('change',calculateProductsWithDown);
 $('ecost').addEventListener('input',calculateElectronics);
 $('ecost').addEventListener('change',()=>{$('ecost').value=String(clampCost($('ecost').value));calculateElectronics();});
-$('edownInput').addEventListener('input',calculateElectronics);
-$('edownInput').addEventListener('change',calculateElectronics);
+$('edownInput').addEventListener('input',()=>calculateElectronics(false));
+$('edownInput').addEventListener('change',()=>calculateElectronics(true));
 $('eterm').addEventListener('change',calculateElectronics);
 
 calculateProductsNoDown();
