@@ -127,7 +127,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
 
       <div class="result"><span>Вся переплата</span><strong id="eover">—</strong></div>
     </div>
-    <p class="note">Поручитель обязателен, если себестоимость товара выше 59 999 ₽.</p>
+    <p class="note" id="eguaranteeRule">Условия по поручителям и первоначальному взносу определяются по себестоимости товара.</p>
   </section>
 </section>
 
@@ -288,6 +288,11 @@ function calculateElectronics(commitInput=false){
   $('ecostLabel').textContent=fmt(cost);
   $('edownMinLabel').textContent='Минимум: '+fmt(minDown);
   $('edownRule').textContent=ruleText+' Сумму можно увеличить, но нельзя установить ниже минимума.';
+  $('eguaranteeRule').textContent=cost>=150000
+    ? '2 поручителя. Минимальный первоначальный взнос: 25% от себестоимости товара.'
+    : cost>59999
+      ? '1 поручитель. Минимальный первоначальный взнос: 20% от себестоимости товара.'
+      : 'Поручитель не требуется. Первоначальный взнос не обязателен.';
   $('erate').textContent=(rate*100).toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
   const downPercent=cost>0?(down/cost)*100:0;
   $('edown').textContent=downPercent.toLocaleString('ru-RU',{maximumFractionDigits:1})+'%';
