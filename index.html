@@ -107,6 +107,11 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
       <input id="ecost" type="number" inputmode="numeric" min="5000" max="1000000" step="1" value="100000" aria-label="Себестоимость электроники в рублях">
     </div>
     <div class="field">
+      <div class="labelrow"><label for="edownInput">Первоначальный взнос</label><span class="value" id="edownMinLabel">0 ₽</span></div>
+      <input id="edownInput" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="0" aria-label="Первоначальный взнос за электронику в рублях">
+      <div class="note" id="edownRule">Минимальный взнос определяется автоматически по себестоимости.</div>
+    </div>
+    <div class="field">
       <div class="labelrow"><label for="eterm">Срок рассрочки</label></div>
       <select id="eterm"></select>
     </div>
@@ -230,22 +235,33 @@ function calculateProductsWithDown(){
   $('total1').textContent=fmt(total);
   $('over1').textContent=fmt(total-cost);
 }
+function getElectronicsMinimumDown(cost){
+  if(cost>150000) return Math.ceil(cost*0.25);
+  if(cost>60000) return Math.ceil(cost*0.20);
+  return 0;
+}
 function calculateElectronics(){
   const cost=clampCost($('ecost').value);
   const term=Number($('eterm').value);
   const rate=electronicsRates[term];
-  let downRate=0;
-  if(cost>60000 && cost<=150000) downRate=0.20;
-  else if(cost>150000) downRate=0.25;
-  const down=Math.ceil(cost*downRate);
+  const minDown=getElectronicsMinimumDown(cost);
+  const downInput=$('edownInput');
+  downInput.min=String(minDown);
+  downInput.max=String(cost);
+  const enteredDown=Number(downInput.value);
+  const down=Math.min(cost,Math.max(minDown,Number.isFinite(enteredDown)?enteredDown:minDown));
+  downInput.value=String(down);
   const markedPrice=cost*(1+rate*term);
   const balance=Math.max(0,markedPrice-down);
   const payment=round50(balance/term);
   const installments=payment*term;
   const total=down+installments;
+  const ruleText=cost>150000?'Обязательный минимум: 25% от себестоимости.':cost>60000?'Обязательный минимум: 20% от себестоимости.':'Первоначальный взнос не обязателен.';
   $('ecostLabel').textContent=fmt(cost);
+  $('edownMinLabel').textContent='Минимум: '+fmt(minDown);
+  $('edownRule').textContent=ruleText+' Сумму можно увеличить, но нельзя установить ниже минимума.';
   $('erate').textContent=(rate*100).toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
-  $('edown').textContent=fmt(down)+(downRate? ' ('+(downRate*100)+'%)':' (0%)');
+  $('edown').textContent=fmt(down)+(minDown? ' (минимум '+fmt(minDown)+')':'');
   $('eprice').textContent=fmt(markedPrice);
   $('ebalance').textContent=fmt(balance);
   $('epayment').textContent=fmt(payment);
@@ -263,6 +279,8 @@ $('down').addEventListener('change',calculateProductsWithDown);
 $('term1').addEventListener('change',calculateProductsWithDown);
 $('ecost').addEventListener('input',calculateElectronics);
 $('ecost').addEventListener('change',()=>{$('ecost').value=String(clampCost($('ecost').value));calculateElectronics();});
+$('edownInput').addEventListener('input',calculateElectronics);
+$('edownInput').addEventListener('change',calculateElectronics);
 $('eterm').addEventListener('change',calculateElectronics);
 
 calculateProductsNoDown();
