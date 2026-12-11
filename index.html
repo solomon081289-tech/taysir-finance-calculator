@@ -6,40 +6,43 @@
 <meta name="theme-color" content="#101827">
 <title>TAYSIR FINANCE | Калькулятор рассрочки</title>
 <style>
-:root{--bg:#0b1220;--panel:#121d30;--panel2:#18263c;--line:#2b3b55;--text:#f5f7fb;--muted:#a8b4c7;--green:#35d07f;--green2:#153d31;--blue:#6da9ff}
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#18263c;--line:#2b3b55;--text:#f5f7fb;--muted:#a8b4c7;--green:#35d07f;--green2:#153d31;--blue:#6da9ff;--red:#ef4444}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at top,#1a2b45 0,#0b1220 55%);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
-.wrap{width:min(980px,100%);margin:0 auto;padding:30px 18px 48px}
-header{text-align:center;margin:8px 0 28px}
+.wrap{width:min(980px,100%);margin:0 auto;padding:26px 18px 48px}
+header{text-align:center;margin:8px 0 24px}
 .brand{font-size:13px;letter-spacing:.28em;color:var(--green);font-weight:800}
 h1{font-size:clamp(26px,5vw,38px);margin:10px 0 6px;letter-spacing:-.04em}
 .sub{color:var(--muted);margin:0}
-.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.category-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px;background:#101522;border:1px solid #303b50;border-radius:18px;margin:0 auto 18px;max-width:680px}
+.category-switch button{border:0;border-radius:13px;padding:15px 10px;background:#252b38;color:#fff;font:700 16px inherit;cursor:pointer;min-height:56px}
+.category-switch button.active{background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 5px 18px #2563eb44}
 .mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;background:#101522;border:1px solid #303247;border-radius:18px;margin:0 auto 20px;max-width:620px}
-.mode-switch button{border:0;border-radius:13px;padding:15px 10px;background:#252b38;color:#fff;font:700 16px/1.2 inherit;cursor:pointer;min-height:58px;transition:background .18s ease,box-shadow .18s ease}
-.mode-switch button.active[ id="modeNoDown" ]{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;box-shadow:0 5px 18px #ef444455}
-.mode-switch button.active[ id="modeWithDown" ]{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;box-shadow:0 5px 18px #22c55e55}
-.mode-switch button:not(.active){color:#fff}
-.calculator-panel[hidden]{display:none!important}
+.mode-switch button{border:0;border-radius:13px;padding:15px 10px;background:#252b38;color:#fff;font:700 16px inherit;cursor:pointer;min-height:56px}
+.mode-switch button.active#modeNoDown{background:linear-gradient(135deg,#ef4444,#b91c1c);box-shadow:0 5px 18px #ef444455}
+.mode-switch button.active#modeWithDown{background:linear-gradient(135deg,#22c55e,#15803d);box-shadow:0 5px 18px #22c55e55}
+.calculator-panel[hidden],.category-panel[hidden]{display:none!important}
 .card{background:linear-gradient(155deg,rgba(25,39,61,.98),rgba(16,27,44,.98));border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 18px 45px #0004}
 .card h2{font-size:19px;margin:0 0 20px}
 .field{margin:0 0 19px}
 .labelrow{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:9px}
 label{font-weight:650;font-size:14px;color:#e7edf7}
 .value{color:var(--green);font-weight:800;font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:var(--green);cursor:pointer}
 input[type=number],select{width:100%;background:#0c1627;border:1px solid #344761;border-radius:12px;color:#fff;padding:13px 14px;font-size:16px;outline:none}
 input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #35d07f20}
-.rangehint{display:flex;justify-content:space-between;color:#8190a6;font-size:12px;margin-top:4px}
 .results{border-top:1px solid var(--line);padding-top:17px;margin-top:7px}
 .result{display:flex;justify-content:space-between;gap:12px;padding:9px 0;color:var(--muted);font-size:14px}
 .result strong{color:#fff;text-align:right;font-variant-numeric:tabular-nums}
 .result.main{background:var(--green2);border:1px solid #28694e;border-radius:13px;padding:14px;margin:7px 0;color:#d8f8e8}
 .result.main strong{color:var(--green);font-size:21px}
 .result.total strong{color:var(--green);font-size:18px}
-.rate{font-size:13px;color:var(--muted);margin-top:12px}
+.note{font-size:12px;color:var(--muted);margin-top:13px;line-height:1.5}
+.electronics .value{color:#7db4ff}
+.electronics .result.main{background:#173252;border-color:#285b91;color:#dcecff}
+.electronics .result.main strong,.electronics .result.total strong{color:#80b8ff}
+.electronics input:focus,.electronics select:focus{border-color:#6da9ff;box-shadow:0 0 0 3px #6da9ff20}
 footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
-@media(max-width:760px){.grid{grid-template-columns:1fr}.wrap{padding:22px 14px 34px}.card{padding:19px}}
+@media(max-width:760px){.wrap{padding:20px 13px 34px}.card{padding:18px}.category-switch button,.mode-switch button{font-size:14px;padding:13px 7px}}
 </style>
 </head>
 <body>
@@ -47,171 +50,224 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
 <header>
   <div class="brand">TAYSIR FINANCE</div>
   <h1>Калькулятор рассрочки</h1>
-  <p class="sub">Рассчитайте ежемесячный платёж и полную стоимость</p>
+  <p class="sub">Расчёт ежемесячного платежа и полной стоимости</p>
 </header>
-<div class="mode-switch" role="tablist" aria-label="Выбор первого взноса">
-  <button type="button" id="modeNoDown" class="active" role="tab" aria-selected="true" aria-controls="calcWithout">Без взноса</button>
-  <button type="button" id="modeWithDown" role="tab" aria-selected="false" aria-controls="calcWith">Со взносом</button>
+
+<div class="category-switch" role="tablist" aria-label="Категория товара">
+  <button type="button" id="tabProducts" class="active" role="tab" aria-selected="true">Товары</button>
+  <button type="button" id="tabElectronics" role="tab" aria-selected="false">Электроника</button>
 </div>
-<main class="grid">
-<section class="card calculator-panel" id="calcWithout" role="tabpanel">
-  <h2>Калькулятор без первого взноса</h2>
-  <div class="field">
-    <div class="labelrow"><label for="cost0">Себестоимость товара</label><span class="value" id="cost0Label">100 000 ₽</span></div>
-    <input id="cost0" type="number" inputmode="numeric" min="5000" max="1000000" step="1" value="100000" aria-label="Введите себестоимость товара в рублях">
+
+<section id="productsPanel" class="category-panel">
+  <div class="mode-switch" role="tablist" aria-label="Первоначальный взнос">
+    <button type="button" id="modeNoDown" class="active" role="tab" aria-selected="true">Без взноса</button>
+    <button type="button" id="modeWithDown" role="tab" aria-selected="false">Со взносом</button>
   </div>
-  <div class="field">
-    <div class="labelrow"><label for="term0">Срок</label></div>
-    <select id="term0"></select>
-  </div>
-  <div class="results">
-    <div class="result main"><span>Ежемесячный платёж</span><strong id="payment0">—</strong></div>
-    <div class="result total"><span>Итоговая стоимость</span><strong id="total0">—</strong></div>
-    <div class="result"><span>Вся переплата</span><strong id="over0">—</strong></div>
-  </div>
+  <main class="grid">
+    <section class="card calculator-panel" id="calcWithout" role="tabpanel">
+      <h2>Товары · Без первого взноса</h2>
+      <div class="field">
+        <div class="labelrow"><label for="cost0">Себестоимость товара</label><span class="value" id="cost0Label">100 000 ₽</span></div>
+        <input id="cost0" type="number" inputmode="numeric" min="5000" max="1000000" step="1" value="100000" aria-label="Себестоимость товара в рублях">
+      </div>
+      <div class="field"><div class="labelrow"><label for="term0">Срок рассрочки</label></div><select id="term0"></select></div>
+      <div class="results">
+        <div class="result main"><span>Ежемесячный платёж</span><strong id="payment0">—</strong></div>
+        <div class="result total"><span>Итоговая стоимость</span><strong id="total0">—</strong></div>
+        <div class="result"><span>Вся переплата</span><strong id="over0">—</strong></div>
+      </div>
+    </section>
+
+    <section class="card calculator-panel" id="calcWith" role="tabpanel" hidden>
+      <h2>Товары · С первым взносом</h2>
+      <div class="field">
+        <div class="labelrow"><label for="cost1">Себестоимость товара</label><span class="value" id="cost1Label">100 000 ₽</span></div>
+        <input id="cost1" type="number" inputmode="numeric" min="5000" max="1000000" step="1" value="100000" aria-label="Себестоимость товара в рублях">
+      </div>
+      <div class="field">
+        <div class="labelrow"><label for="down">Первоначальный взнос</label><span class="value" id="downLabel">25 000 ₽</span></div>
+        <input id="down" type="number" inputmode="numeric" min="0" max="100000" step="1" value="25000" aria-label="Первоначальный взнос в рублях">
+      </div>
+      <div class="field"><div class="labelrow"><label for="term1">Срок рассрочки</label></div><select id="term1"></select></div>
+      <div class="results">
+        <div class="result main"><span>Ежемесячный платёж</span><strong id="payment1">—</strong></div>
+        <div class="result total"><span>Итоговая стоимость со взносом</span><strong id="total1">—</strong></div>
+        <div class="result"><span>Вся переплата</span><strong id="over1">—</strong></div>
+      </div>
+    </section>
+  </main>
+  <p class="note">Для товаров действуют прежние тарифы: 3–4 месяца — 4,1% в месяц; 5–8 месяцев — 4,0%; 9–12 месяцев — 3,9%. При себестоимости выше 150 000 ₽ обязателен взнос не менее 20%.</p>
 </section>
-<section class="card calculator-panel" id="calcWith" role="tabpanel" hidden>
-  <h2>Калькулятор со взносом</h2>
-  <div class="field">
-    <div class="labelrow"><label for="cost1">Себестоимость товара</label><span class="value" id="cost1Label">100 000 ₽</span></div>
-    <input id="cost1" type="number" inputmode="numeric" min="5000" max="1000000" step="1" value="100000" aria-label="Введите себестоимость товара в рублях">
-  </div>
-  <div class="field">
-    <div class="labelrow"><label for="down">Первый взнос</label><span class="value" id="downLabel">25 000 ₽</span></div>
-    <input id="down" type="number" inputmode="numeric" min="0" max="100000" step="1" value="25000" aria-label="Введите сумму первого взноса в рублях">
-  </div>
-  <div class="field">
-    <div class="labelrow"><label for="term1">Срок</label></div>
-    <select id="term1"></select>
-  </div>
-  <div class="results">
-    <div class="result main"><span>Ежемесячный платёж</span><strong id="payment1">—</strong></div>
-    <div class="result total"><span>Итоговая стоимость со взносом</span><strong id="total1">—</strong></div>
-    <div class="result"><span>Вся переплата</span><strong id="over1">—</strong></div>
-  </div>
+
+<section id="electronicsPanel" class="category-panel electronics" hidden>
+  <section class="card">
+    <h2>Электроника · Отдельный расчёт</h2>
+    <div class="field">
+      <div class="labelrow"><label for="ecost">Себестоимость электроники</label><span class="value" id="ecostLabel">100 000 ₽</span></div>
+      <input id="ecost" type="number" inputmode="numeric" min="5000" max="1000000" step="1" value="100000" aria-label="Себестоимость электроники в рублях">
+    </div>
+    <div class="field">
+      <div class="labelrow"><label for="eterm">Срок рассрочки</label></div>
+      <select id="eterm"></select>
+    </div>
+    <div class="results">
+      <div class="result"><span>Ставка за месяц</span><strong id="erate">—</strong></div>
+      <div class="result"><span>Первоначальный взнос</span><strong id="edown">—</strong></div>
+      <div class="result"><span>Цена электроники с наценкой</span><strong id="eprice">—</strong></div>
+      <div class="result"><span>Остаток после взноса</span><strong id="ebalance">—</strong></div>
+      <div class="result main"><span>Ежемесячный платёж</span><strong id="epayment">—</strong></div>
+      <div class="result"><span>Сумма всех платежей</span><strong id="einstallments">—</strong></div>
+      <div class="result total"><span>Итоговая сумма по договору</span><strong id="etotal">—</strong></div>
+      <div class="result"><span>Вся переплата</span><strong id="eover">—</strong></div>
+    </div>
+    <p class="note">Взнос рассчитывается от себестоимости: до 60 000 ₽ включительно — 0%; свыше 60 000 до 150 000 ₽ включительно — 20%; свыше 150 000 ₽ — 25%. Ежемесячный платёж округляется вверх до ближайших 50 ₽.</p>
+  </section>
 </section>
-</main>
-<footer>Ежемесячный платёж округляется вверх до ближайшей суммы, кратной 50 ₽. Например: 10 021 ₽ → 10 050 ₽.</footer>
+
+<footer>Все суммы указаны в рублях. Итоговая сумма договора учитывает первоначальный взнос и все ежемесячные платежи после округления.</footer>
 </div>
+
 <script>
-const rates = {
+const productRates = {
   3: 0.041, 4: 0.041,
   5: 0.04, 6: 0.04, 7: 0.04, 8: 0.04,
   9: 0.039, 10: 0.039, 11: 0.039, 12: 0.039
 };
-
-const $ = (id) => document.getElementById(id);
-const fmt = (n) => new Intl.NumberFormat('ru-RU', {
-  maximumFractionDigits: 0
-}).format(Math.round(n)) + ' ₽';
-const pct = (n) => new Intl.NumberFormat('ru-RU', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2
-}).format(n * 100) + '%';
-const round50 = (n) => n <= 0 ? 0 : Math.ceil(n / 50) * 50;
-
-function fillTerms(id) {
-  const select = $(id);
-  for (let month = 3; month <= 12; month++) {
-    const option = document.createElement('option');
-    option.value = String(month);
-    option.textContent = month + ' ' + (
-      month === 1 ? 'месяц' : month < 5 ? 'месяца' : 'месяцев'
-    );
-    if (month === 6) option.selected = true;
+const electronicsRates = {
+  1: 0.064, 2: 0.064, 3: 0.064, 4: 0.064,
+  5: 0.057, 6: 0.057,
+  7: 0.054, 8: 0.054,
+  9: 0.052, 10: 0.052,
+  11: 0.05, 12: 0.05
+};
+const $ = id => document.getElementById(id);
+const fmt = n => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(Math.round(n)) + ' ₽';
+const round50 = n => n <= 0 ? 0 : Math.ceil((n - 1e-9) / 50) * 50;
+const clampCost = n => Math.min(1000000,Math.max(5000,Number(n)||5000));
+function monthLabel(month){
+  if(month===1) return 'месяц';
+  if(month>=2 && month<=4) return 'месяца';
+  return 'месяцев';
+}
+function fillTerms(id,min,max,selected){
+  const select=$(id);
+  for(let m=min;m<=max;m++){
+    const option=document.createElement('option');
+    option.value=String(m);
+    option.textContent=m+' '+monthLabel(m);
+    if(m===selected) option.selected=true;
     select.appendChild(option);
   }
 }
+fillTerms('term0',3,12,6);
+fillTerms('term1',3,12,6);
+fillTerms('eterm',1,12,6);
 
-fillTerms('term0');
-fillTerms('term1');
-
-function setMode(mode) {
-  const noDown = mode === 'no-down';
-  $('calcWithout').hidden = !noDown;
-  $('calcWith').hidden = noDown;
-  $('modeNoDown').classList.toggle('active', noDown);
-  $('modeWithDown').classList.toggle('active', !noDown);
-  $('modeNoDown').setAttribute('aria-selected', String(noDown));
-  $('modeWithDown').setAttribute('aria-selected', String(!noDown));
+function setProductMode(mode){
+  const noDown=mode==='no-down';
+  $('calcWithout').hidden=!noDown;
+  $('calcWith').hidden=noDown;
+  $('modeNoDown').classList.toggle('active',noDown);
+  $('modeWithDown').classList.toggle('active',!noDown);
+  $('modeNoDown').setAttribute('aria-selected',String(noDown));
+  $('modeWithDown').setAttribute('aria-selected',String(!noDown));
 }
-$('modeNoDown').addEventListener('click', () => {
-  const currentCost = Math.min(1000000, Math.max(5000, Number($('cost1').value) || 5000));
-  if (currentCost > 150000) {
-    setMode('with-down');
+function setCategory(category){
+  const products=category==='products';
+  $('productsPanel').hidden=!products;
+  $('electronicsPanel').hidden=products;
+  $('tabProducts').classList.toggle('active',products);
+  $('tabElectronics').classList.toggle('active',!products);
+  $('tabProducts').setAttribute('aria-selected',String(products));
+  $('tabElectronics').setAttribute('aria-selected',String(!products));
+}
+$('tabProducts').addEventListener('click',()=>setCategory('products'));
+$('tabElectronics').addEventListener('click',()=>setCategory('electronics'));
+$('modeNoDown').addEventListener('click',()=>{
+  const cost=clampCost($('cost1').value);
+  if(cost>150000){setProductMode('with-down');return;}
+  setProductMode('no-down');
+});
+$('modeWithDown').addEventListener('click',()=>setProductMode('with-down'));
+
+function calculateProductsNoDown(){
+  const cost=clampCost($('cost0').value);
+  if(cost>150000){
+    $('cost1').value=String(cost);
+    const minDown=Math.ceil(cost*0.20);
+    $('down').value=String(Math.max(minDown,Number($('down').value)||0));
+    setProductMode('with-down');
+    calculateProductsWithDown();
     return;
   }
-  setMode('no-down');
-});
-$('modeWithDown').addEventListener('click', () => setMode('with-down'));
-
-function calculateWithoutDownPayment() {
-  const costInput = $('cost0');
-  const cost = Math.min(1000000, Math.max(5000, Number(costInput.value) || 5000));
-  if (cost > 150000) {
-    $('cost1').value = String(cost);
-    const minDown = Math.ceil(cost * 0.20);
-    $('down').value = String(Math.max(minDown, Number($('down').value) || 0));
-    setMode('with-down');
-    calculateWithDownPayment();
-    return;
-  }
-  const term = Number($('term0').value);
-  const rate = rates[term];
-  const debt = cost * (1 + rate * term);
-  const payment = round50(debt / term);
-  const total = payment * term;
-  $('cost0Label').textContent = fmt(cost);
-  $('payment0').textContent = fmt(payment);
-  $('total0').textContent = fmt(total);
-  $('over0').textContent = fmt(total - cost);
+  const term=Number($('term0').value);
+  const rate=productRates[term];
+  const price=cost*(1+rate*term);
+  const payment=round50(price/term);
+  const total=payment*term;
+  $('cost0Label').textContent=fmt(cost);
+  $('payment0').textContent=fmt(payment);
+  $('total0').textContent=fmt(total);
+  $('over0').textContent=fmt(total-cost);
 }
-
-function calculateWithDownPayment() {
-  const costInput = $('cost1');
-  const cost = Math.min(1000000, Math.max(5000, Number(costInput.value) || 5000));
-  const downInput = $('down');
-  const minDown = cost > 150000 ? Math.ceil(cost * 0.20) : 0;
-  downInput.min = String(minDown);
-  downInput.max = String(cost);
-  const enteredDown = Number(downInput.value);
-  const down = Math.min(cost, Math.max(minDown, Number.isFinite(enteredDown) ? enteredDown : minDown));
-  downInput.value = String(down);
-  const term = Number($('term1').value);
-  const rate = rates[term];
-  const financed = Math.max(0, cost - down);
-  const debt = financed * (1 + rate * term);
-  const payment = financed > 0 ? round50(debt / term) : 0;
-  const total = down + payment * term;
-  $('cost1Label').textContent = fmt(cost);
-  $('downLabel').textContent = fmt(down);
-  $('payment1').textContent = fmt(payment);
-  $('total1').textContent = fmt(total);
-  $('over1').textContent = fmt(total - cost);
+function calculateProductsWithDown(){
+  const cost=clampCost($('cost1').value);
+  const minDown=cost>150000?Math.ceil(cost*0.20):0;
+  const downInput=$('down');
+  downInput.min=String(minDown);
+  downInput.max=String(cost);
+  const down=Math.min(cost,Math.max(minDown,Number(downInput.value)||0));
+  downInput.value=String(down);
+  const term=Number($('term1').value);
+  const rate=productRates[term];
+  const financed=Math.max(0,cost-down);
+  const price=financed*(1+rate*term);
+  const payment=financed>0?round50(price/term):0;
+  const total=down+payment*term;
+  $('cost1Label').textContent=fmt(cost);
+  $('downLabel').textContent=fmt(down);
+  $('payment1').textContent=fmt(payment);
+  $('total1').textContent=fmt(total);
+  $('over1').textContent=fmt(total-cost);
 }
+function calculateElectronics(){
+  const cost=clampCost($('ecost').value);
+  const term=Number($('eterm').value);
+  const rate=electronicsRates[term];
+  let downRate=0;
+  if(cost>60000 && cost<=150000) downRate=0.20;
+  else if(cost>150000) downRate=0.25;
+  const down=Math.ceil(cost*downRate);
+  const markedPrice=cost*(1+rate*term);
+  const balance=Math.max(0,markedPrice-down);
+  const payment=round50(balance/term);
+  const installments=payment*term;
+  const total=down+installments;
+  $('ecostLabel').textContent=fmt(cost);
+  $('erate').textContent=(rate*100).toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+  $('edown').textContent=fmt(down)+(downRate? ' ('+(downRate*100)+'%)':' (0%)');
+  $('eprice').textContent=fmt(markedPrice);
+  $('ebalance').textContent=fmt(balance);
+  $('epayment').textContent=fmt(payment);
+  $('einstallments').textContent=fmt(installments);
+  $('etotal').textContent=fmt(total);
+  $('eover').textContent=fmt(total-cost);
+}
+$('cost0').addEventListener('input',calculateProductsNoDown);
+$('cost0').addEventListener('change',()=>{$('cost0').value=String(clampCost($('cost0').value));calculateProductsNoDown();});
+$('term0').addEventListener('change',calculateProductsNoDown);
+$('cost1').addEventListener('input',calculateProductsWithDown);
+$('cost1').addEventListener('change',()=>{$('cost1').value=String(clampCost($('cost1').value));calculateProductsWithDown();});
+$('down').addEventListener('input',calculateProductsWithDown);
+$('down').addEventListener('change',calculateProductsWithDown);
+$('term1').addEventListener('change',calculateProductsWithDown);
+$('ecost').addEventListener('input',calculateElectronics);
+$('ecost').addEventListener('change',()=>{$('ecost').value=String(clampCost($('ecost').value));calculateElectronics();});
+$('eterm').addEventListener('change',calculateElectronics);
 
-$('cost0').addEventListener('input', calculateWithoutDownPayment);
-$('cost0').addEventListener('change', () => {
-  $('cost0').value = String(Math.min(1000000, Math.max(5000, Number($('cost0').value) || 5000)));
-  calculateWithoutDownPayment();
-});
-$('term0').addEventListener('change', calculateWithoutDownPayment);
-$('cost1').addEventListener('input', calculateWithDownPayment);
-$('cost1').addEventListener('change', () => {
-  $('cost1').value = String(Math.min(1000000, Math.max(5000, Number($('cost1').value) || 5000)));
-  calculateWithDownPayment();
-});
-$('down').addEventListener('change', () => {
-  const cost = Math.min(1000000, Math.max(5000, Number($('cost1').value) || 5000));
-  const minDown = cost > 150000 ? Math.ceil(cost * 0.20) : 0;
-  $('down').value = String(Math.min(cost, Math.max(minDown, Number($('down').value) || minDown)));
-  calculateWithDownPayment();
-});
-$('down').addEventListener('input', calculateWithDownPayment);
-$('term1').addEventListener('change', calculateWithDownPayment);
-
-calculateWithoutDownPayment();
-calculateWithDownPayment();
+calculateProductsNoDown();
+calculateProductsWithDown();
+calculateElectronics();
 </script>
 </body>
 </html>
