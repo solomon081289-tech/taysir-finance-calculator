@@ -75,7 +75,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
         <input id="productDown" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="0" aria-label="Первоначальный взнос за товар в рублях">
         <div class="note" id="productDownRule">Взнос необязателен. При желании можно внести любую сумму.</div>
       </div>
-      <div class="field"><div class="labelrow"><label for="productTerm">Срок рассрочки</label></div><select id="productTerm"></select></div>
+      <div class="field"><div class="labelrow"><label for="productTerm">Срок рассрочки</label></div><input id="productTerm" type="number" inputmode="numeric" min="3" max="12" step="1" placeholder="Введите срок от 3 до 12" aria-label="Срок рассрочки в месяцах"></div>
       <div class="results">
         <div class="result main"><span>Ежемесячный платёж</span><strong id="productPayment">—</strong></div>
         <div class="result total"><span>Итоговая стоимость</span><strong id="productTotal">—</strong></div>
@@ -100,7 +100,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
     </div>
     <div class="field">
       <div class="labelrow"><label for="eterm">Срок рассрочки</label></div>
-      <select id="eterm"></select>
+      <input id="eterm" type="number" inputmode="numeric" min="3" max="12" step="1" placeholder="Введите срок от 3 до 12" aria-label="Срок рассрочки электроники в месяцах">
     </div>
     <div class="results">
       <div class="result" hidden><span>Ставка за месяц</span><strong id="erate">—</strong></div>
@@ -179,24 +179,19 @@ function monthLabel(month){
   if(month>=2 && month<=4) return 'месяца';
   return 'месяцев';
 }
-function fillTerms(id,min,max,selected){
-  const select=$(id);
-  const placeholder=document.createElement('option');
-  placeholder.value='';
-  placeholder.textContent='Выберите срок';
-  placeholder.selected=true;
-  placeholder.disabled=true;
-  select.appendChild(placeholder);
-  for(let m=min;m<=max;m++){
-    const option=document.createElement('option');
-    option.value=String(m);
-    option.textContent=m+' '+monthLabel(m);
-    if(m===selected) option.selected=true;
-    select.appendChild(option);
-  }
+function validTerm(value){
+  const term=Number(value);
+  return value!=='' && Number.isInteger(term) && term>=3 && term<=12;
 }
-fillTerms('productTerm',3,12,null);
-fillTerms('eterm',3,12,null);
+function bindTermInput(id,calculate){
+  const field=$(id);
+  field.addEventListener('focus',()=>field.select());
+  field.addEventListener('input',calculate);
+  field.addEventListener('change',()=>{
+    if(field.value!=='' && !validTerm(field.value)) field.value='';
+    calculate();
+  });
+}
 
 function updateProductGuaranteeRule(cost){
   $('productGuaranteeRule').textContent = cost>=300000
@@ -221,7 +216,7 @@ $('tabElectronics').addEventListener('click',()=>setCategory('electronics'));
 function calculateProducts(){
   const rawCost=$('productCost').value.trim();
   const rawTerm=$('productTerm').value;
-  if(rawCost==='' || rawTerm===''){
+  if(rawCost==='' || !validTerm(rawTerm)){
     $('productCostLabel').textContent='—';
     $('productDownLabel').textContent='—';
     $('productPayment').textContent='—';
@@ -318,12 +313,12 @@ $('productCost').addEventListener('input',calculateProducts);
 $('productCost').addEventListener('change',()=>{if($('productCost').value.trim()!=='') $('productCost').value=String(clampCost($('productCost').value));calculateProducts();});
 $('productDown').addEventListener('input',calculateProducts);
 $('productDown').addEventListener('change',calculateProducts);
-$('productTerm').addEventListener('change',calculateProducts);
+bindTermInput('productTerm',calculateProducts);
 $('ecost').addEventListener('input',calculateElectronics);
 $('ecost').addEventListener('change',()=>{if($('ecost').value.trim()!=='') $('ecost').value=String(clampCost($('ecost').value));calculateElectronics();});
 $('edownInput').addEventListener('input',()=>calculateElectronics(false));
 $('edownInput').addEventListener('change',()=>calculateElectronics(true));
-$('eterm').addEventListener('change',calculateElectronics);
+bindTermInput('eterm',calculateElectronics);
 
 // При открытии калькулятора поля остаются пустыми до ввода себестоимости и срока.
 </script>
