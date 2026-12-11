@@ -14,7 +14,11 @@ header{text-align:center;margin:8px 0 28px}
 .brand{font-size:13px;letter-spacing:.28em;color:var(--green);font-weight:800}
 h1{font-size:clamp(26px,5vw,38px);margin:10px 0 6px;letter-spacing:-.04em}
 .sub{color:var(--muted);margin:0}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;background:#101522;border:1px solid #303247;border-radius:18px;margin:0 auto 20px;max-width:620px}
+.mode-switch button{border:0;border-radius:13px;padding:15px 10px;background:transparent;color:#aeb4c6;font:700 16px/1.2 inherit;cursor:pointer;min-height:58px}
+.mode-switch button.active{background:linear-gradient(135deg,#7556ed,#5b3bd2);color:#fff;box-shadow:0 5px 18px #6546e955}
+.calculator-panel[hidden]{display:none!important}
 .card{background:linear-gradient(155deg,rgba(25,39,61,.98),rgba(16,27,44,.98));border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 18px 45px #0004}
 .card h2{font-size:19px;margin:0 0 20px}
 .field{margin:0 0 19px}
@@ -43,8 +47,12 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
   <h1>Калькулятор рассрочки</h1>
   <p class="sub">Рассчитайте ежемесячный платёж и полную стоимость</p>
 </header>
+<div class="mode-switch" role="tablist" aria-label="Выбор первого взноса">
+  <button type="button" id="modeNoDown" class="active" role="tab" aria-selected="true" aria-controls="calcWithout">Без взноса</button>
+  <button type="button" id="modeWithDown" role="tab" aria-selected="false" aria-controls="calcWith">Со взносом</button>
+</div>
 <main class="grid">
-<section class="card">
+<section class="card calculator-panel" id="calcWithout" role="tabpanel">
   <h2>Калькулятор без первого взноса</h2>
   <div class="field">
     <div class="labelrow"><label for="cost0">Себестоимость товара</label><span class="value" id="cost0Label">100 000 ₽</span></div>
@@ -62,7 +70,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
   </div>
   <div class="rate" id="rate0"></div>
 </section>
-<section class="card">
+<section class="card calculator-panel" id="calcWith" role="tabpanel" hidden>
   <h2>Калькулятор со взносом</h2>
   <div class="field">
     <div class="labelrow"><label for="cost1">Себестоимость товара</label><span class="value" id="cost1Label">100 000 ₽</span></div>
@@ -119,6 +127,18 @@ function fillTerms(id) {
 
 fillTerms('term0');
 fillTerms('term1');
+
+function setMode(mode) {
+  const noDown = mode === 'no-down';
+  $('calcWithout').hidden = !noDown;
+  $('calcWith').hidden = noDown;
+  $('modeNoDown').classList.toggle('active', noDown);
+  $('modeWithDown').classList.toggle('active', !noDown);
+  $('modeNoDown').setAttribute('aria-selected', String(noDown));
+  $('modeWithDown').setAttribute('aria-selected', String(!noDown));
+}
+$('modeNoDown').addEventListener('click', () => setMode('no-down'));
+$('modeWithDown').addEventListener('click', () => setMode('with-down'));
 
 function calculateWithoutDownPayment() {
   const costInput = $('cost0');
