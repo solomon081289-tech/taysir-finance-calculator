@@ -315,8 +315,11 @@ function calculateElectronics(commitInput=false){
   downInput.max=String(cost);
   const enteredDown=enteredText===''?minDown:Number(enteredText);
   const down=Math.min(cost,Math.max(minDown,Number.isFinite(enteredDown)?enteredDown:minDown));
-  // Обязательный взнос по регламенту сразу отображается при вводе себестоимости.
-  if(minDown>0 && (enteredText==='' || Number(enteredText)<minDown)) downInput.value=String(minDown);
+  // Минимум показываем автоматически, когда поле ещё пустое.
+  // Во время набора не перезаписываем промежуточные цифры: иначе ввод
+  // суммы выше минимума сбрасывается после первой цифры.
+  if(minDown>0 && enteredText==='' && !commitInput) downInput.value=String(minDown);
+  // Проверяем и нормализуем сумму только после завершения ввода (change/blur).
   else if(commitInput && enteredText!=='') downInput.value=String(down);
 
   const ruleText=cost>=150000?'Обязательный минимум: 25% от себестоимости.':cost>59999?'Обязательный минимум: 20% от себестоимости.':'Первоначальный взнос не обязателен.';
