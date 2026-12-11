@@ -15,8 +15,10 @@ header{text-align:center;margin:8px 0 24px}
 h1{font-size:clamp(26px,5vw,38px);margin:10px 0 6px;letter-spacing:-.04em}
 .sub{display:none;color:var(--muted);margin:0}
 .category-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px;background:#101522;border:1px solid #303b50;border-radius:18px;margin:0 auto 18px;max-width:680px}
-.category-switch button{border:0;border-radius:13px;padding:15px 10px;background:#252b38;color:#fff;font:700 16px inherit;cursor:pointer;min-height:56px}
-.category-switch button.active{background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 5px 18px #2563eb44}
+.category-switch button{border:0;border-radius:13px;padding:15px 10px;background:#252b38;color:#fff;font:700 19px inherit;cursor:pointer;min-height:60px}
+.category-switch button.active{background:linear-gradient(135deg,#607d68,#405b49);box-shadow:0 5px 18px #607d6844}
+.category-switch button#tabProducts.active{background:linear-gradient(135deg,#718b75,#4f6d56);box-shadow:0 5px 18px #718b7544}
+.category-switch button#tabElectronics.active{background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 5px 18px #2563eb44}
 .mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;background:#101522;border:1px solid #303247;border-radius:18px;margin:0 auto 20px;max-width:620px}
 .mode-switch button{border:0;border-radius:13px;padding:15px 10px;background:#252b38;color:#fff;font:700 16px inherit;cursor:pointer;min-height:56px}
 .mode-switch button.active#modeNoDown{background:linear-gradient(135deg,#ef4444,#b91c1c);box-shadow:0 5px 18px #ef444455}
@@ -45,7 +47,7 @@ input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #35d07f2
 .electronics .result.main strong,.electronics .result.total strong{color:#80b8ff}
 .electronics input:focus,.electronics select:focus{border-color:#6da9ff;box-shadow:0 0 0 3px #6da9ff20}
 footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
-@media(max-width:760px){.wrap{padding:20px 13px 34px}.card{padding:18px}.category-switch button,.mode-switch button{font-size:14px;padding:13px 7px}}
+@media(max-width:760px){.wrap{padding:20px 13px 34px}.card{padding:18px}.category-switch button{font-size:18px;padding:13px 7px}.mode-switch button{font-size:14px;padding:13px 7px}}
 </style>
 </head>
 <body>
