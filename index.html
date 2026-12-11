@@ -62,40 +62,23 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
 </div>
 
 <section id="productsPanel" class="category-panel">
-  <div class="mode-switch" role="tablist" aria-label="Первоначальный взнос">
-    <button type="button" id="modeNoDown" class="active" role="tab" aria-selected="true">Без взноса</button>
-    <button type="button" id="modeWithDown" role="tab" aria-selected="false">Со взносом</button>
-  </div>
   <main class="grid">
-    <section class="card calculator-panel" id="calcWithout" role="tabpanel">
-      <h2>Товары · Без первого взноса</h2>
+    <section class="card" id="productsCalculator">
+      <h2>Товары · Расчёт рассрочки</h2>
       <div class="field">
-        <div class="labelrow"><label for="cost0">Себестоимость товара</label><span class="value" id="cost0Label">100 000 ₽</span></div>
-        <input id="cost0" type="number" inputmode="numeric" min="5000" max="1000000" step="1" value="100000" aria-label="Себестоимость товара в рублях">
+        <div class="labelrow"><label for="productCost">Себестоимость товара</label><span class="value" id="productCostLabel">100 000 ₽</span></div>
+        <input id="productCost" type="number" inputmode="numeric" min="5000" max="1000000" step="1" value="100000" aria-label="Себестоимость товара в рублях">
       </div>
-      <div class="field"><div class="labelrow"><label for="term0">Срок рассрочки</label></div><select id="term0"></select></div>
+      <div class="field">
+        <div class="labelrow"><label for="productDown">Первоначальный взнос, ₽</label><span class="value" id="productDownLabel">0 ₽</span></div>
+        <input id="productDown" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="0" aria-label="Первоначальный взнос за товар в рублях">
+        <div class="note" id="productDownRule">Взнос необязателен. При желании можно внести любую сумму.</div>
+      </div>
+      <div class="field"><div class="labelrow"><label for="productTerm">Срок рассрочки</label></div><select id="productTerm"></select></div>
       <div class="results">
-        <div class="result main"><span>Ежемесячный платёж</span><strong id="payment0">—</strong></div>
-        <div class="result total"><span>Итоговая стоимость</span><strong id="total0">—</strong></div>
-        <div class="result"><span>Вся переплата</span><strong id="over0">—</strong></div>
-      </div>
-    </section>
-
-    <section class="card calculator-panel" id="calcWith" role="tabpanel" hidden>
-      <h2>Товары · С первым взносом</h2>
-      <div class="field">
-        <div class="labelrow"><label for="cost1">Себестоимость товара</label><span class="value" id="cost1Label">100 000 ₽</span></div>
-        <input id="cost1" type="number" inputmode="numeric" min="5000" max="1000000" step="1" value="100000" aria-label="Себестоимость товара в рублях">
-      </div>
-      <div class="field">
-        <div class="labelrow"><label for="down">Первоначальный взнос</label><span class="value" id="downLabel">25 000 ₽</span></div>
-        <input id="down" type="number" inputmode="numeric" min="0" max="100000" step="1" value="25000" aria-label="Первоначальный взнос в рублях">
-      </div>
-      <div class="field"><div class="labelrow"><label for="term1">Срок рассрочки</label></div><select id="term1"></select></div>
-      <div class="results">
-        <div class="result main"><span>Ежемесячный платёж</span><strong id="payment1">—</strong></div>
-        <div class="result total"><span>Итоговая стоимость со взносом</span><strong id="total1">—</strong></div>
-        <div class="result"><span>Вся переплата</span><strong id="over1">—</strong></div>
+        <div class="result main"><span>Ежемесячный платёж</span><strong id="productPayment">—</strong></div>
+        <div class="result total"><span>Итоговая стоимость</span><strong id="productTotal">—</strong></div>
+        <div class="result"><span>Вся переплата</span><strong id="productOver">—</strong></div>
       </div>
     </section>
   </main>
@@ -205,8 +188,7 @@ function fillTerms(id,min,max,selected){
     select.appendChild(option);
   }
 }
-fillTerms('term0',3,12,6);
-fillTerms('term1',3,12,6);
+fillTerms('productTerm',3,12,6);
 fillTerms('eterm',3,12,6);
 
 function updateProductGuaranteeRule(cost){
@@ -217,15 +199,6 @@ function updateProductGuaranteeRule(cost){
       : cost>=100000
         ? 'Условия: 1 поручитель.'
         : 'Условия: без поручителя, без взноса.';
-}
-function setProductMode(mode){
-  const noDown=mode==='no-down';
-  $('calcWithout').hidden=!noDown;
-  $('calcWith').hidden=noDown;
-  $('modeNoDown').classList.toggle('active',noDown);
-  $('modeWithDown').classList.toggle('active',!noDown);
-  $('modeNoDown').setAttribute('aria-selected',String(noDown));
-  $('modeWithDown').setAttribute('aria-selected',String(!noDown));
 }
 function setCategory(category){
   const products=category==='products';
@@ -238,56 +211,37 @@ function setCategory(category){
 }
 $('tabProducts').addEventListener('click',()=>setCategory('products'));
 $('tabElectronics').addEventListener('click',()=>setCategory('electronics'));
-$('modeNoDown').addEventListener('click',()=>{
-  const cost=clampCost($('cost1').value);
-  if(cost>=300000){setProductMode('with-down');return;}
-  setProductMode('no-down');
-});
-$('modeWithDown').addEventListener('click',()=>setProductMode('with-down'));
-
-function calculateProductsNoDown(){
-  const cost=clampCost($('cost0').value);
-  updateProductGuaranteeRule(cost);
-  if(cost>=300000){
-    $('cost1').value=String(cost);
-    const minDown=Math.ceil(cost*0.20);
-    $('down').value=String(Math.max(minDown,Number($('down').value)||0));
-    setProductMode('with-down');
-    calculateProductsWithDown();
-    return;
-  }
-  const term=Number($('term0').value);
-  const rate=productRatesNoDown[term];
-  // Для себестоимости 5 000–9 900 ₽ применяется отдельная общая наценка за весь срок.
-  const price=cost*(1+(cost>=5000 && cost<=9900 ? smallProductTotalMarkup[term] : rate*term));
-  const payment=round50(price/term);
-  const total=payment*term;
-  $('cost0Label').textContent=fmt(cost);
-  $('payment0').textContent=fmt(payment);
-  $('total0').textContent=fmt(total);
-  $('over0').textContent=fmt(total-cost);
-}
-function calculateProductsWithDown(commitInput=false){
-  const cost=clampCost($('cost1').value);
-  updateProductGuaranteeRule(cost);
+function calculateProducts(){
+  const cost=clampCost($('productCost').value);
+  const term=Number($('productTerm').value);
+  const downInput=$('productDown');
   const minDown=cost>=300000?Math.ceil(cost*0.20):0;
-  const downInput=$('down');
   downInput.min=String(minDown);
   downInput.max=String(cost);
-  const rawDown=downInput.value.trim()===''?minDown:Number(downInput.value);
-  const down=Math.min(cost,Math.max(minDown,Number.isFinite(rawDown)?rawDown:minDown));
-  if(commitInput) downInput.value=String(down);
-  const term=Number($('term1').value);
-  const rate=productRatesWithDown[term];
+  const entered=downInput.value.trim()===''?minDown:Number(downInput.value);
+  const down=Math.min(cost,Math.max(minDown,Number.isFinite(entered)?entered:minDown));
   const financed=Math.max(0,cost-down);
-  const price=financed*(1+rate*term);
+  const hasDown=down>0;
+  let price;
+  if(hasDown){
+    const rate=productRatesWithDown[term];
+    price=financed*(1+rate*term);
+  }else{
+    const rate=productRatesNoDown[term];
+    // Для себестоимости 5 000–9 900 ₽ применяется отдельная общая наценка за весь срок.
+    price=cost*(1+(cost>=5000 && cost<=9900 ? smallProductTotalMarkup[term] : rate*term));
+  }
   const payment=financed>0?round50(price/term):0;
   const total=down+payment*term;
-  $('cost1Label').textContent=fmt(cost);
-  $('downLabel').textContent=fmt(down);
-  $('payment1').textContent=fmt(payment);
-  $('total1').textContent=fmt(total);
-  $('over1').textContent=fmt(total-cost);
+  $('productCostLabel').textContent=fmt(cost);
+  $('productDownLabel').textContent=fmt(down);
+  $('productPayment').textContent=fmt(payment);
+  $('productTotal').textContent=fmt(total);
+  $('productOver').textContent=fmt(total-cost);
+  $('productDownRule').textContent=cost>=300000
+    ? 'Обязательный минимальный взнос: 20% от себестоимости товара. Сумму можно увеличить.'
+    : 'Взнос необязателен. При желании можно внести любую сумму.';
+  updateProductGuaranteeRule(cost);
 }
 function getElectronicsMinimumDown(cost){
   if(cost>=150000) return Math.ceil(cost*0.25);
@@ -329,22 +283,18 @@ function calculateElectronics(commitInput=false){
   $('etotal').textContent=fmt(total);
   $('eover').textContent=fmt(total-cost);
 }
-$('cost0').addEventListener('input',calculateProductsNoDown);
-$('cost0').addEventListener('change',()=>{$('cost0').value=String(clampCost($('cost0').value));calculateProductsNoDown();});
-$('term0').addEventListener('change',calculateProductsNoDown);
-$('cost1').addEventListener('input',calculateProductsWithDown);
-$('cost1').addEventListener('change',()=>{$('cost1').value=String(clampCost($('cost1').value));calculateProductsWithDown();});
-$('down').addEventListener('input',()=>calculateProductsWithDown(false));
-$('down').addEventListener('change',()=>calculateProductsWithDown(true));
-$('term1').addEventListener('change',calculateProductsWithDown);
+$('productCost').addEventListener('input',calculateProducts);
+$('productCost').addEventListener('change',()=>{$('productCost').value=String(clampCost($('productCost').value));calculateProducts();});
+$('productDown').addEventListener('input',calculateProducts);
+$('productDown').addEventListener('change',calculateProducts);
+$('productTerm').addEventListener('change',calculateProducts);
 $('ecost').addEventListener('input',calculateElectronics);
 $('ecost').addEventListener('change',()=>{$('ecost').value=String(clampCost($('ecost').value));calculateElectronics();});
 $('edownInput').addEventListener('input',()=>calculateElectronics(false));
 $('edownInput').addEventListener('change',()=>calculateElectronics(true));
 $('eterm').addEventListener('change',calculateElectronics);
 
-calculateProductsNoDown();
-calculateProductsWithDown();
+calculateProducts();
 calculateElectronics();
 </script>
 </body>
