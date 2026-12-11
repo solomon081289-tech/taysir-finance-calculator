@@ -263,8 +263,7 @@ function calculateProductsWithDown(commitInput=false){
   $('over1').textContent=fmt(total-cost);
 }
 function getElectronicsMinimumDown(cost){
-  if(cost>150000) return Math.ceil(cost*0.25);
-  if(cost>60000) return Math.ceil(cost*0.20);
+  if(cost>=60000) return Math.ceil(cost*0.25);
   return 0;
 }
 function calculateElectronics(commitInput=false){
@@ -283,7 +282,7 @@ function calculateElectronics(commitInput=false){
   const payment=round50(balance/term);
   const installments=payment*term;
   const total=down+installments;
-  const ruleText=cost>150000?'Обязательный минимум: 25% от себестоимости.':cost>60000?'Обязательный минимум: 20% от себестоимости.':'Первоначальный взнос не обязателен.';
+  const ruleText=cost>=60000?'Обязательный минимум: 25% от себестоимости.':'Первоначальный взнос не обязателен.';
   $('ecostLabel').textContent=fmt(cost);
   $('edownMinLabel').textContent='Минимум: '+fmt(minDown);
   $('edownRule').textContent=ruleText+' Сумму можно увеличить, но нельзя установить ниже минимума.';
