@@ -220,6 +220,8 @@ function calculateProducts(){
   downInput.max=String(cost);
   const entered=downInput.value.trim()===''?minDown:Number(downInput.value);
   const down=Math.min(cost,Math.max(minDown,Number.isFinite(entered)?entered:minDown));
+  // Сразу показываем в поле обязательный минимум, а не только учитываем его в расчёте.
+  if(Number(downInput.value)!==down) downInput.value=String(down);
   const financed=Math.max(0,cost-down);
   const hasDown=down>0;
   let price;
