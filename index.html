@@ -67,6 +67,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
   <div class="results">
     <div class="result main"><span>Ежемесячный платёж</span><strong id="payment0">—</strong></div>
     <div class="result total"><span>Итоговая стоимость</span><strong id="total0">—</strong></div>
+    <div class="result"><span>Вся переплата</span><strong id="over0">—</strong></div>
   </div>
 </section>
 <section class="card calculator-panel" id="calcWith" role="tabpanel" hidden>
@@ -86,6 +87,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
   <div class="results">
     <div class="result main"><span>Ежемесячный платёж</span><strong id="payment1">—</strong></div>
     <div class="result total"><span>Итоговая стоимость со взносом</span><strong id="total1">—</strong></div>
+    <div class="result"><span>Вся переплата</span><strong id="over1">—</strong></div>
   </div>
 </section>
 </main>
@@ -147,6 +149,7 @@ function calculateWithoutDownPayment() {
   $('cost0Label').textContent = fmt(cost);
   $('payment0').textContent = fmt(payment);
   $('total0').textContent = fmt(total);
+  $('over0').textContent = fmt(overpayment);
 }
 
 function calculateWithDownPayment() {
@@ -165,6 +168,7 @@ function calculateWithDownPayment() {
   $('downLabel').textContent = fmt(down);
   $('payment1').textContent = fmt(payment);
   $('total1').textContent = fmt(total);
+  $('over1').textContent = fmt(overpayment);
 }
 
 $('cost0').addEventListener('input', calculateWithoutDownPayment);
