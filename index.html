@@ -149,15 +149,19 @@ function calculateWithoutDownPayment() {
   $('cost0Label').textContent = fmt(cost);
   $('payment0').textContent = fmt(payment);
   $('total0').textContent = fmt(total);
-  $('over0').textContent = fmt(overpayment);
+  $('over0').textContent = fmt(total - cost);
 }
 
 function calculateWithDownPayment() {
   const costInput = $('cost1');
   const cost = Math.min(1000000, Math.max(5000, Number(costInput.value) || 5000));
   const downInput = $('down');
+  const minDown = cost > 150000 ? Math.ceil(cost * 0.20) : 0;
+  downInput.min = String(minDown);
   downInput.max = String(cost);
-  const down = Math.min(cost, Math.max(0, Number(downInput.value) || 0));
+  const enteredDown = Number(downInput.value);
+  const down = Math.min(cost, Math.max(minDown, Number.isFinite(enteredDown) ? enteredDown : minDown));
+  downInput.value = String(down);
   const term = Number($('term1').value);
   const rate = rates[term];
   const financed = Math.max(0, cost - down);
@@ -168,7 +172,7 @@ function calculateWithDownPayment() {
   $('downLabel').textContent = fmt(down);
   $('payment1').textContent = fmt(payment);
   $('total1').textContent = fmt(total);
-  $('over1').textContent = fmt(overpayment);
+  $('over1').textContent = fmt(total - cost);
 }
 
 $('cost0').addEventListener('input', calculateWithoutDownPayment);
@@ -183,7 +187,9 @@ $('cost1').addEventListener('change', () => {
   calculateWithDownPayment();
 });
 $('down').addEventListener('change', () => {
-  $('down').value = String(Math.min(Number($('cost1').value) || 5000, Math.max(0, Number($('down').value) || 0)));
+  const cost = Math.min(1000000, Math.max(5000, Number($('cost1').value) || 5000));
+  const minDown = cost > 150000 ? Math.ceil(cost * 0.20) : 0;
+  $('down').value = String(Math.min(cost, Math.max(minDown, Number($('down').value) || minDown)));
   calculateWithDownPayment();
 });
 $('down').addEventListener('input', calculateWithDownPayment);
