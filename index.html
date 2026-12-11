@@ -127,7 +127,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
 
       <div class="result"><span>Вся переплата</span><strong id="eover">—</strong></div>
     </div>
-    <p class="note" hidden>Взнос рассчитывается от себестоимости: до 60 000 ₽ включительно — 0%; от 61 000 до 149 999 ₽ — 20%; от 150 000 ₽ и выше — 25%. Ежемесячный платёж округляется вверх до ближайших 50 ₽.</p>
+    <p class="note">Поручитель обязателен, если себестоимость товара выше 59 999 ₽.</p>
   </section>
 </section>
 
@@ -265,7 +265,7 @@ function calculateProductsWithDown(commitInput=false){
 }
 function getElectronicsMinimumDown(cost){
   if(cost>=150000) return Math.ceil(cost*0.25);
-  if(cost>=61000) return Math.ceil(cost*0.20);
+  if(cost>59999) return Math.ceil(cost*0.20);
   return 0;
 }
 function calculateElectronics(commitInput=false){
@@ -284,14 +284,14 @@ function calculateElectronics(commitInput=false){
   const payment=round50(balance/term);
   const installments=payment*term;
   const total=down+installments;
-  const ruleText=cost>=150000?'Обязательный минимум: 25% от себестоимости.':cost>=61000?'Обязательный минимум: 20% от себестоимости.':'Первоначальный взнос не обязателен.';
+  const ruleText=cost>=150000?'Обязательный минимум: 25% от себестоимости.':cost>59999?'Обязательный минимум: 20% от себестоимости.':'Первоначальный взнос не обязателен.';
   $('ecostLabel').textContent=fmt(cost);
   $('edownMinLabel').textContent='Минимум: '+fmt(minDown);
   $('edownRule').textContent=ruleText+' Сумму можно увеличить, но нельзя установить ниже минимума.';
   $('erate').textContent=(rate*100).toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
   const downPercent=cost>0?(down/cost)*100:0;
   $('edown').textContent=downPercent.toLocaleString('ru-RU',{maximumFractionDigits:1})+'%';
-  $('eprice').textContent=fmt(markedPrice);
+  // Итоговая стоимость товара скрыта в интерфейсе; сумма по договору остаётся видимой.
   $('ebalance').textContent=fmt(balance);
   $('epayment').textContent=fmt(payment);
   $('einstallments').textContent=fmt(installments);
