@@ -149,6 +149,18 @@ const productRatesNoDown = {
   11: 0.03959090909090909,
   12: 0.03716666666666667
 };
+const smallProductTotalMarkup = {
+  3: 0.234,
+  4: 0.308,
+  5: 0.375,
+  6: 0.435,
+  7: 0.49,
+  8: 0.552,
+  9: 0.612,
+  10: 0.67,
+  11: 0.726,
+  12: 0.78
+};
 const productRatesWithDown = {
   3: 0.03933333333333333,
   4: 0.03933333333333333,
@@ -246,7 +258,8 @@ function calculateProductsNoDown(){
   }
   const term=Number($('term0').value);
   const rate=productRatesNoDown[term];
-  const price=cost*(1+rate*term);
+  // Для себестоимости 5 000–9 900 ₽ применяется отдельная общая наценка за весь срок.
+  const price=cost*(1+(cost>=5000 && cost<=9900 ? smallProductTotalMarkup[term] : rate*term));
   const payment=round50(price/term);
   const total=payment*term;
   $('cost0Label').textContent=fmt(cost);
