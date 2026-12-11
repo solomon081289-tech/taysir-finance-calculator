@@ -232,7 +232,7 @@ function setCategory(category){
 }
 $('tabProducts').addEventListener('click',()=>setCategory('products'));
 $('tabElectronics').addEventListener('click',()=>setCategory('electronics'));
-function calculateProducts(){
+function calculateProducts(commitInput=false){
   const rawCost=$('productCost').value.trim();
   const rawTerm=$('productTerm').value;
   if(rawCost===''){
@@ -253,9 +253,11 @@ function calculateProducts(){
   const enteredText=downInput.value.trim();
   const entered=enteredText===''?minDown:Number(enteredText);
   const down=Math.min(cost,Math.max(minDown,Number.isFinite(entered)?entered:minDown));
-  // При обязательном взносе сразу показываем сумму минимума, не дожидаясь выбора срока.
-  if(minDown>0 && enteredText==='') downInput.value=String(minDown);
-  else if(enteredText!=='' && Number(enteredText)<minDown) downInput.value=String(minDown);
+  // Автоматически подставляем обязательный минимум только в пустое поле.
+  // Во время набора не перезаписываем промежуточные цифры.
+  if(minDown>0 && enteredText==='' && !commitInput) downInput.value=String(minDown);
+  // Проверяем минимум и максимальную сумму после завершения ввода.
+  else if(commitInput && enteredText!=='') downInput.value=String(down);
   $('productCostLabel').textContent=fmt(cost);
   $('productDownLabel').textContent=fmt(down);
   $('productDownRule').textContent=cost>=300000
@@ -362,8 +364,8 @@ bindReplaceOnFocus('ecost');
 bindReplaceOnFocus('edownInput');
 $('productCost').addEventListener('input',calculateProducts);
 $('productCost').addEventListener('change',()=>{if($('productCost').value.trim()!=='') $('productCost').value=String(clampCost($('productCost').value));calculateProducts();});
-$('productDown').addEventListener('input',calculateProducts);
-$('productDown').addEventListener('change',calculateProducts);
+$('productDown').addEventListener('input',()=>calculateProducts(false));
+$('productDown').addEventListener('change',()=>calculateProducts(true));
 bindTermInput('productTerm',calculateProducts);
 $('ecost').addEventListener('input',calculateElectronics);
 $('ecost').addEventListener('change',()=>{if($('ecost').value.trim()!=='') $('ecost').value=String(clampCost($('ecost').value));calculateElectronics();});
