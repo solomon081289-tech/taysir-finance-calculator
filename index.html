@@ -228,12 +228,14 @@ function calculateProducts(){
   const term=Number(rawTerm);
   const downInput=$('productDown');
   const minDown=cost>=300000?Math.ceil(cost*0.20):0;
-  downInput.min=String(minDown);
+  const enteredText=downInput.value.trim();
+  const inputMinimum=Math.max(minDown,100);
+  downInput.min=String(inputMinimum);
   downInput.max=String(cost);
-  const entered=downInput.value.trim()===''?minDown:Number(downInput.value);
-  const down=Math.min(cost,Math.max(minDown,Number.isFinite(entered)?entered:minDown));
-  // Сразу показываем в поле обязательный минимум, а не только учитываем его в расчёте.
-  if(Number(downInput.value)!==down) downInput.value=String(down);
+  const entered=enteredText===''?minDown:Number(enteredText);
+  const down=enteredText===''?minDown:Math.min(cost,Math.max(inputMinimum,Number.isFinite(entered)?entered:inputMinimum));
+  // Пустое поле означает отсутствие добровольного взноса; введённая сумма не может быть меньше 100 ₽.
+  if(enteredText!=='' && Number(downInput.value)!==down) downInput.value=String(down);
   const financed=Math.max(0,cost-down);
   const hasDown=down>0;
   let price;
@@ -280,11 +282,13 @@ function calculateElectronics(commitInput=false){
   const rate=electronicsRates[term];
   const minDown=getElectronicsMinimumDown(cost);
   const downInput=$('edownInput');
-  downInput.min=String(minDown);
+  const enteredText=downInput.value.trim();
+  const inputMinimum=Math.max(minDown,100);
+  downInput.min=String(inputMinimum);
   downInput.max=String(cost);
-  const enteredDown=downInput.value.trim()===''?minDown:Number(downInput.value);
-  const down=Math.min(cost,Math.max(minDown,Number.isFinite(enteredDown)?enteredDown:minDown));
-  if(commitInput) downInput.value=String(down);
+  const enteredDown=enteredText===''?minDown:Number(enteredText);
+  const down=enteredText===''?minDown:Math.min(cost,Math.max(inputMinimum,Number.isFinite(enteredDown)?enteredDown:inputMinimum));
+  if(commitInput && enteredText!=='') downInput.value=String(down);
   const markedPrice=cost*(1+rate*term);
   const balance=Math.max(0,markedPrice-down);
   const payment=round50(balance/term);
