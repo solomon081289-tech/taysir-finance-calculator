@@ -199,12 +199,12 @@ fillTerms('eterm',3,12,6);
 
 function updateProductGuaranteeRule(cost){
   $('productGuaranteeRule').textContent = cost>=300000
-    ? '2 поручителя. Обязательный первоначальный взнос: минимум 25% от себестоимости товара.'
+    ? 'Условия: 2 поручителя и минимальный взнос 20% от себестоимости товара.'
     : cost>=150000
-      ? '2 поручителя. Первоначальный взнос не требуется.'
+      ? 'Условия: 2 поручителя.'
       : cost>=100000
-        ? '1 поручитель. Первоначальный взнос не требуется.'
-        : '';
+        ? 'Условия: 1 поручитель.'
+        : 'Условия: без поручителя, без взноса.';
 }
 function setProductMode(mode){
   const noDown=mode==='no-down';
@@ -238,7 +238,7 @@ function calculateProductsNoDown(){
   updateProductGuaranteeRule(cost);
   if(cost>=300000){
     $('cost1').value=String(cost);
-    const minDown=Math.ceil(cost*0.25);
+    const minDown=Math.ceil(cost*0.20);
     $('down').value=String(Math.max(minDown,Number($('down').value)||0));
     setProductMode('with-down');
     calculateProductsWithDown();
@@ -257,7 +257,7 @@ function calculateProductsNoDown(){
 function calculateProductsWithDown(commitInput=false){
   const cost=clampCost($('cost1').value);
   updateProductGuaranteeRule(cost);
-  const minDown=cost>=300000?Math.ceil(cost*0.25):0;
+  const minDown=cost>=300000?Math.ceil(cost*0.20):0;
   const downInput=$('down');
   downInput.min=String(minDown);
   downInput.max=String(cost);
