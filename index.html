@@ -134,10 +134,29 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
 </div>
 
 <script>
-const productRates = {
-  3: 0.041, 4: 0.041,
-  5: 0.04, 6: 0.04, 7: 0.04, 8: 0.04,
-  9: 0.039, 10: 0.039, 11: 0.039, 12: 0.039
+const productRatesNoDown = {
+  3: 0.03966666666666667,
+  4: 0.0395,
+  5: 0.0395,
+  6: 0.03983333333333333,
+  7: 0.03964285714285714,
+  8: 0.0395,
+  9: 0.03988888888888889,
+  10: 0.0395,
+  11: 0.03959090909090909,
+  12: 0.03716666666666667
+};
+const productRatesWithDown = {
+  3: 0.03933333333333333,
+  4: 0.03933333333333333,
+  5: 0.03933333333333333,
+  6: 0.03933333333333333,
+  7: 0.03980952380952381,
+  8: 0.03966666666666667,
+  9: 0.03955555555555556,
+  10: 0.03933333333333333,
+  11: 0.03975757575757576,
+  12: 0.03866666666666667
 };
 const electronicsRates = {
   1: 0.064, 2: 0.064,
@@ -213,7 +232,7 @@ function calculateProductsNoDown(){
     return;
   }
   const term=Number($('term0').value);
-  const rate=productRates[term];
+  const rate=productRatesNoDown[term];
   const price=cost*(1+rate*term);
   const payment=round50(price/term);
   const total=payment*term;
@@ -232,7 +251,7 @@ function calculateProductsWithDown(commitInput=false){
   const down=Math.min(cost,Math.max(minDown,Number.isFinite(rawDown)?rawDown:minDown));
   if(commitInput) downInput.value=String(down);
   const term=Number($('term1').value);
-  const rate=productRates[term];
+  const rate=productRatesWithDown[term];
   const financed=Math.max(0,cost-down);
   const price=financed*(1+rate*term);
   const payment=financed>0?round50(price/term):0;
