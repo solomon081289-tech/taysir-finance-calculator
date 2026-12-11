@@ -92,9 +92,9 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
 </div>
 <script>
 const rates = {
-  1: 0.0394, 2: 0.0393, 3: 0.0392, 4: 0.0391,
-  5: 0.0389, 6: 0.0390, 7: 0.0389, 8: 0.0390,
-  9: 0.0389, 10: 0.0389, 11: 0.0390, 12: 0.0379
+  3: 0.041, 4: 0.041,
+  5: 0.04, 6: 0.04, 7: 0.04, 8: 0.04,
+  9: 0.039, 10: 0.039, 11: 0.039, 12: 0.039
 };
 
 const $ = (id) => document.getElementById(id);
@@ -109,7 +109,7 @@ const round50 = (n) => n <= 0 ? 0 : Math.ceil(n / 50) * 50;
 
 function fillTerms(id) {
   const select = $(id);
-  for (let month = 1; month <= 12; month++) {
+  for (let month = 3; month <= 12; month++) {
     const option = document.createElement('option');
     option.value = String(month);
     option.textContent = month + ' ' + (
