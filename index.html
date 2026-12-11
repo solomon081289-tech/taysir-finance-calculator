@@ -196,7 +196,7 @@ function bindTermInput(id,calculate){
   field.addEventListener('beforeinput',event=>{
     if(event.inputType.startsWith('delete')) return;
     const inserted=event.data ?? '';
-    if(!/^\\d*$/.test(inserted)){event.preventDefault();return;}
+    if(!/^\d*$/.test(inserted)){event.preventDefault();return;}
     const start=field.selectionStart ?? field.value.length;
     const end=field.selectionEnd ?? field.value.length;
     const candidate=field.value.slice(0,start)+inserted+field.value.slice(end);
