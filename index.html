@@ -67,10 +67,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
   <div class="results">
     <div class="result main"><span>Ежемесячный платёж</span><strong id="payment0">—</strong></div>
     <div class="result total"><span>Итоговая стоимость</span><strong id="total0">—</strong></div>
-    <div class="result"><span>Переплата в месяц</span><strong id="monthly0">—</strong></div>
-    <div class="result"><span>Вся переплата</span><strong id="over0">—</strong></div>
   </div>
-  <div class="rate" id="rate0"></div>
 </section>
 <section class="card calculator-panel" id="calcWith" role="tabpanel" hidden>
   <h2>Калькулятор со взносом</h2>
@@ -89,10 +86,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
   <div class="results">
     <div class="result main"><span>Ежемесячный платёж</span><strong id="payment1">—</strong></div>
     <div class="result total"><span>Итоговая стоимость со взносом</span><strong id="total1">—</strong></div>
-    <div class="result"><span>Переплата в месяц</span><strong id="monthly1">—</strong></div>
-    <div class="result"><span>Вся переплата</span><strong id="over1">—</strong></div>
   </div>
-  <div class="rate" id="rate1"></div>
 </section>
 </main>
 <footer>Ежемесячный платёж округляется вверх до ближайшей суммы, кратной 50 ₽. Например: 10 021 ₽ → 10 050 ₽.</footer>
@@ -150,14 +144,9 @@ function calculateWithoutDownPayment() {
   const debt = cost * (1 + rate * term);
   const payment = round50(debt / term);
   const total = payment * term;
-  const overpaymentPercent = (total - cost) / cost;
-
   $('cost0Label').textContent = fmt(cost);
   $('payment0').textContent = fmt(payment);
   $('total0').textContent = fmt(total);
-  $('monthly0').textContent = pct(rate);
-  $('over0').textContent = pct(overpaymentPercent);
-  $('rate0').textContent = 'Тариф: ' + pct(rate) + ' в месяц';
 }
 
 function calculateWithDownPayment() {
@@ -172,15 +161,10 @@ function calculateWithDownPayment() {
   const debt = financed * (1 + rate * term);
   const payment = financed > 0 ? round50(debt / term) : 0;
   const total = down + payment * term;
-  const overpaymentPercent = cost > 0 ? (total - cost) / cost : 0;
-
   $('cost1Label').textContent = fmt(cost);
   $('downLabel').textContent = fmt(down);
   $('payment1').textContent = fmt(payment);
   $('total1').textContent = fmt(total);
-  $('monthly1').textContent = pct(rate);
-  $('over1').textContent = pct(overpaymentPercent);
-  $('rate1').textContent = 'Тариф: ' + pct(rate) + ' в месяц';
 }
 
 $('cost0').addEventListener('input', calculateWithoutDownPayment);
