@@ -75,7 +75,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
         <input id="productDown" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="" placeholder="Введите сумму взноса" aria-label="Первоначальный взнос за товар в рублях">
         <div class="note" id="productDownRule">Взнос необязателен. При желании можно внести любую сумму.</div>
       </div>
-      <div class="field"><div class="labelrow"><label for="productTerm">Срок рассрочки</label></div><input id="productTerm" type="number" inputmode="numeric" min="3" max="12" step="1" placeholder="Введите срок от 3 до 12" aria-label="Срок рассрочки в месяцах"></div>
+      <div class="field"><div class="labelrow"><label for="productTerm">Срок рассрочки</label></div><input id="productTerm" type="text" inputmode="numeric" pattern="3|4|5|6|7|8|9|10|11|12" maxlength="2" placeholder="3–12 месяцев" aria-label="Срок рассрочки в месяцах" autocomplete="off"></div>
       <div class="results">
         <div class="result main"><span>Ежемесячный платёж</span><strong id="productPayment">—</strong></div>
         <div class="result total"><span>Итоговая стоимость</span><strong id="productTotal">—</strong></div>
@@ -100,7 +100,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
     </div>
     <div class="field">
       <div class="labelrow"><label for="eterm">Срок рассрочки</label></div>
-      <input id="eterm" type="number" inputmode="numeric" min="3" max="12" step="1" placeholder="Введите срок от 3 до 12" aria-label="Срок рассрочки электроники в месяцах">
+      <input id="eterm" type="text" inputmode="numeric" pattern="3|4|5|6|7|8|9|10|11|12" maxlength="2" placeholder="3–12 месяцев" aria-label="Срок рассрочки электроники в месяцах" autocomplete="off">
     </div>
     <div class="results">
       <div class="result" hidden><span>Ставка за месяц</span><strong id="erate">—</strong></div>
@@ -191,7 +191,21 @@ function bindReplaceOnFocus(id){
 function bindTermInput(id,calculate){
   const field=$(id);
   field.addEventListener('focus',()=>field.select());
-  field.addEventListener('input',calculate);
+  // Разрешаем только 3–9 и 10–12. Префикс "1" временно допустим,
+  // чтобы пользователь мог набрать 10, 11 или 12 двумя нажатиями.
+  field.addEventListener('beforeinput',event=>{
+    if(event.inputType.startsWith('delete')) return;
+    const inserted=event.data ?? '';
+    if(!/^\\d*$/.test(inserted)){event.preventDefault();return;}
+    const start=field.selectionStart ?? field.value.length;
+    const end=field.selectionEnd ?? field.value.length;
+    const candidate=field.value.slice(0,start)+inserted+field.value.slice(end);
+    if(candidate!=='' && candidate!=='1' && !validTerm(candidate)) event.preventDefault();
+  });
+  field.addEventListener('input',()=>{
+    if(field.value!=='' && field.value!=='1' && !validTerm(field.value)) field.value='';
+    calculate();
+  });
   field.addEventListener('change',()=>{
     if(field.value!=='' && !validTerm(field.value)) field.value='';
     calculate();
