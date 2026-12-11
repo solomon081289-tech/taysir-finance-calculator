@@ -218,14 +218,14 @@ $('tabProducts').addEventListener('click',()=>setCategory('products'));
 $('tabElectronics').addEventListener('click',()=>setCategory('electronics'));
 $('modeNoDown').addEventListener('click',()=>{
   const cost=clampCost($('cost1').value);
-  if(cost>150000){setProductMode('with-down');return;}
+  if(cost>=300000){setProductMode('with-down');return;}
   setProductMode('no-down');
 });
 $('modeWithDown').addEventListener('click',()=>setProductMode('with-down'));
 
 function calculateProductsNoDown(){
   const cost=clampCost($('cost0').value);
-  if(cost>150000){
+  if(cost>=300000){
     $('cost1').value=String(cost);
     const minDown=Math.ceil(cost*0.20);
     $('down').value=String(Math.max(minDown,Number($('down').value)||0));
@@ -245,7 +245,7 @@ function calculateProductsNoDown(){
 }
 function calculateProductsWithDown(commitInput=false){
   const cost=clampCost($('cost1').value);
-  const minDown=cost>150000?Math.ceil(cost*0.20):0;
+  const minDown=cost>=300000?Math.ceil(cost*0.20):0;
   const downInput=$('down');
   downInput.min=String(minDown);
   downInput.max=String(cost);
