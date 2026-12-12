@@ -97,6 +97,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
       <div class="results">
         <div class="result main"><span>Ежемесячный платёж</span><strong id="productPayment">—</strong></div>
         <div class="result total"><span>Итоговая стоимость</span><strong id="productTotal">—</strong></div>
+        <div class="result"><span>Наценка в месяц</span><strong id="productMonthlyMarkup">—</strong></div>
         <div class="result"><span>Вся переплата</span><strong id="productOver">—</strong></div>
       </div>
     </section>
@@ -132,6 +133,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
       <div class="result"><span>Итоговая сумма по договору</span><strong id="etotal">—</strong></div>
       <div class="result" hidden><span>Сумма всех платежей</span><strong id="einstallments">—</strong></div>
 
+      <div class="result"><span>Наценка в месяц</span><strong id="emonthlyMarkup">—</strong></div>
       <div class="result"><span>Вся переплата</span><strong id="eover">—</strong></div>
     </div>
     <p class="note" id="eguaranteeRule">Условия по поручителям и первоначальному взносу определяются по себестоимости товара.</p>
@@ -262,6 +264,7 @@ function calculateProducts(commitInput=false){
     $('productPayment').textContent='—';
     $('productTotal').textContent='—';
     $('productOver').textContent='—';
+    $('productMonthlyMarkup').textContent='—';
     $('productDown').min='0';
     $('productDown').value='';
     return;
@@ -297,6 +300,7 @@ function calculateProducts(commitInput=false){
     $('productPayment').textContent='—';
     $('productTotal').textContent='—';
     $('productOver').textContent='—';
+    $('productMonthlyMarkup').textContent='—';
     return;
   }
   const term=Number(rawTerm);
@@ -322,6 +326,10 @@ function calculateProducts(commitInput=false){
   // Показываем сумму оставшихся платежей; переплата считается с учётом уже внесённого взноса.
   const total=payment*term;
   const overpayment=total+down-cost;
+  const monthlyMarkup = cost>=5000 && cost<=9900 && !hasDown
+    ? cost*smallProductTotalMarkup[term]/term
+    : cost*selectedRate;
+  $('productMonthlyMarkup').textContent=fmt(monthlyMarkup);
   $('productPayment').textContent=fmt(payment);
   $('productTotal').textContent=fmt(total);
   $('productOver').textContent=fmt(overpayment);
@@ -343,6 +351,7 @@ function calculateElectronics(commitInput=false){
     $('einstallments').textContent='—';
     $('ebalance').textContent='—';
     $('eover').textContent='—';
+    $('emonthlyMarkup').textContent='—';
     $('edownInput').min='0';
     $('edownInput').value='';
     return;
@@ -384,6 +393,7 @@ function calculateElectronics(commitInput=false){
     $('einstallments').textContent='—';
     $('ebalance').textContent='—';
     $('eover').textContent='—';
+    $('emonthlyMarkup').textContent='—';
     return;
   }
   const term=Number(rawTerm);
@@ -392,6 +402,7 @@ function calculateElectronics(commitInput=false){
   const financed=Math.max(0,cost-down);
   const markedPrice=financed*(1+rate*term);
   const balance=markedPrice;
+  $('emonthlyMarkup').textContent=fmt(financed*rate);
   const payment=round50(balance/term);
   const installments=payment*term;
   const total=down+installments;
