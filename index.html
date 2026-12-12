@@ -46,6 +46,12 @@ input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #35d07f2
 .electronics .result.main{background:#173252;border-color:#285b91;color:#dcecff}
 .electronics .result.main strong,.electronics .result.total strong{color:#80b8ff}
 .electronics input:focus,.electronics select:focus{border-color:#6da9ff;box-shadow:0 0 0 3px #6da9ff20}
+.no-down-toggle{display:flex;align-items:center;gap:12px;width:fit-content;cursor:pointer;font-size:16px;font-weight:700;color:#f5f7fb}
+.no-down-toggle input{appearance:none;-webkit-appearance:none;width:24px;height:24px;min-width:24px;margin:0;border:2px solid #a8b4c7;border-radius:6px;background:#0c1627;display:grid;place-items:center;cursor:pointer}
+.no-down-toggle input:checked{background:#2563eb;border-color:#6da9ff}
+.no-down-toggle input:checked::after{content:"✓";color:#fff;font-size:17px;font-weight:900;line-height:1}
+#electronicsDownField.is-disabled{opacity:.45}
+#electronicsDownField.is-disabled input{display:none}
 footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
 @media(max-width:760px){.wrap{padding:20px 13px 34px}.card{padding:18px}.category-switch button{font-size:18px;padding:13px 7px}.mode-switch button{font-size:14px;padding:13px 7px}}
 </style>
@@ -94,6 +100,9 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
       <input id="ecost" type="number" inputmode="numeric" min="5000" max="1000000" step="1" placeholder="Введите себестоимость" value="" aria-label="Себестоимость электроники в рублях">
     </div>
     <div class="field">
+      <label class="no-down-toggle"><input id="enoDown" type="checkbox"><span>Без первоначального взноса</span></label>
+    </div>
+    <div class="field" id="electronicsDownField">
       <div class="labelrow"><label for="edownInput">Первоначальный взнос, ₽</label><span class="value" id="edownMinLabel">0 ₽</span></div>
       <input id="edownInput" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="" placeholder="Введите сумму взноса" aria-label="Первоначальный взнос за электронику в рублях">
       <div class="note" id="edownRule">Минимальный взнос определяется автоматически по себестоимости.</div>
@@ -311,13 +320,17 @@ function calculateElectronics(commitInput=false){
     return;
   }
   const cost=clampCost(rawCost);
-  const minDown=getElectronicsMinimumDown(cost);
+  const noDown=$('enoDown').checked;
+  const minDown=noDown?0:getElectronicsMinimumDown(cost);
   const downInput=$('edownInput');
+  const downField=$('electronicsDownField');
   const enteredText=downInput.value.trim();
+  downField.classList.toggle('is-disabled',noDown);
+  downInput.disabled=noDown;
   downInput.min=String(minDown);
   downInput.max=String(cost);
-  const enteredDown=enteredText===''?minDown:Number(enteredText);
-  const down=Math.min(cost,Math.max(minDown,Number.isFinite(enteredDown)?enteredDown:minDown));
+  const enteredDown=noDown?0:(enteredText===''?minDown:Number(enteredText));
+  const down=noDown?0:Math.min(cost,Math.max(minDown,Number.isFinite(enteredDown)?enteredDown:minDown));
   // Минимум показываем автоматически, когда поле ещё пустое.
   // Во время набора не перезаписываем промежуточные цифры: иначе ввод
   // суммы выше минимума сбрасывается после первой цифры.
@@ -325,14 +338,14 @@ function calculateElectronics(commitInput=false){
   // Проверяем и нормализуем сумму только после завершения ввода (change/blur).
   else if(commitInput && enteredText!=='') downInput.value=String(down);
 
-  const ruleText=cost>=150000?'Обязательный минимум: 25% от себестоимости.':cost>59999?'Обязательный минимум: 20% от себестоимости.':'Первоначальный взнос не обязателен.';
+  const ruleText=noDown?'Первоначальный взнос отключён.':cost>=150000?'Обязательный минимум: 25% от себестоимости.':cost>59999?'Обязательный минимум: 20% от себестоимости.':'Первоначальный взнос не обязателен.';
   $('ecostLabel').textContent=fmt(cost);
   $('edownMinLabel').textContent='Минимум: '+fmt(minDown);
-  $('edownRule').textContent=ruleText+' Сумму можно увеличить, но нельзя установить ниже минимума.';
+  $('edownRule').textContent=noDown?ruleText:ruleText+' Сумму можно увеличить, но нельзя установить ниже минимума.';
   $('eguaranteeRule').textContent=cost>=150000
-    ? '2 поручителя. Минимальный взнос: 25% от себестоимости товара.'
+    ? '2 поручителя.'+(noDown?' Первоначальный взнос отключён.':' Минимальный взнос: 25% от себестоимости товара.')
     : cost>59999
-      ? '1 поручитель. Минимальный взнос: 20% от себестоимости товара.'
+      ? '1 поручитель.'+(noDown?' Первоначальный взнос отключён.':' Минимальный взнос: 20% от себестоимости товара.')
       : '';
 
   if(!validTerm(rawTerm)){
@@ -374,6 +387,11 @@ $('ecost').addEventListener('input',calculateElectronics);
 $('ecost').addEventListener('change',()=>{if($('ecost').value.trim()!=='') $('ecost').value=String(clampCost($('ecost').value));calculateElectronics();});
 $('edownInput').addEventListener('input',()=>calculateElectronics(false));
 $('edownInput').addEventListener('change',()=>calculateElectronics(true));
+$('enoDown').addEventListener('change',()=>{
+  if($('enoDown').checked) $('edownInput').value='0';
+  else $('edownInput').value='';
+  calculateElectronics(true);
+});
 bindTermInput('eterm',calculateElectronics);
 
 // При открытии калькулятора поля остаются пустыми до ввода себестоимости и срока.
