@@ -180,18 +180,13 @@ const productRatesWithDown = {
   11: 0.0295,
   12: 0.029
 };
-const electronicsRates = {
-  1: 0.064, 2: 0.064,
-  3: 0.0485,
-  4: 0.043,
-  5: 0.0425,
-  6: 0.0405,
-  7: 0.04035714285714286,
-  8: 0.03875,
-  9: 0.03916666666666667,
-  10: 0.0375,
-  11: 0.03731818181818182,
-  12: 0.038
+const electronicsRatesWithDown = {
+  3: 0.06, 4: 0.055, 5: 0.055, 6: 0.054, 7: 0.053,
+  8: 0.051, 9: 0.051, 10: 0.05, 11: 0.049, 12: 0.0505
+};
+const electronicsRatesNoDown = {
+  3: 0.07, 4: 0.067, 5: 0.067, 6: 0.065, 7: 0.064,
+  8: 0.062, 9: 0.06, 10: 0.058, 11: 0.057, 12: 0.055
 };
 const $ = id => document.getElementById(id);
 const fmt = n => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(Math.round(n)) + ' ₽';
@@ -397,7 +392,7 @@ function calculateElectronics(commitInput=false){
     return;
   }
   const term=Number(rawTerm);
-  const rate=electronicsRates[term];
+  const rate=noDown?electronicsRatesNoDown[term]:electronicsRatesWithDown[term];
   // Наценка электроники начисляется только на остаток после первоначального взноса.
   const financed=Math.max(0,cost-down);
   const markedPrice=financed*(1+rate*term);
