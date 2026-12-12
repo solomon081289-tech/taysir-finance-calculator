@@ -77,6 +77,9 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
         <input id="productCost" type="number" inputmode="numeric" min="5000" max="1000000" step="1" placeholder="Введите себестоимость" value="" aria-label="Себестоимость товара в рублях">
       </div>
       <div class="field">
+        <label class="no-down-toggle"><input id="pnoDown" type="checkbox"><span>Без первоначального взноса</span></label>
+      </div>
+      <div class="field" id="productDownField">
         <div class="labelrow"><label for="productDown">Первоначальный взнос, ₽</label><span class="value" id="productDownLabel">0 ₽</span></div>
         <input id="productDown" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="" placeholder="Введите сумму взноса" aria-label="Первоначальный взнос за товар в рублях">
         <div class="note" id="productDownRule">Взнос необязателен. При желании можно внести любую сумму.</div>
@@ -255,13 +258,17 @@ function calculateProducts(commitInput=false){
     return;
   }
   const cost=clampCost(rawCost);
+  const noDown=$('pnoDown').checked;
   const downInput=$('productDown');
-  const minDown=cost>=300000?Math.ceil(cost*0.20):0;
+  const downField=$('productDownField');
+  const minDown=noDown?0:(cost>=300000?Math.ceil(cost*0.20):0);
+  const enteredText=downInput.value.trim();
+  downField.classList.toggle('is-disabled',noDown);
+  downInput.disabled=noDown;
   downInput.min=String(minDown);
   downInput.max=String(cost);
-  const enteredText=downInput.value.trim();
-  const entered=enteredText===''?minDown:Number(enteredText);
-  const down=Math.min(cost,Math.max(minDown,Number.isFinite(entered)?entered:minDown));
+  const entered=noDown?0:(enteredText===''?minDown:Number(enteredText));
+  const down=noDown?0:Math.min(cost,Math.max(minDown,Number.isFinite(entered)?entered:minDown));
   // Автоматически подставляем обязательный минимум только в пустое поле.
   // Во время набора не перезаписываем промежуточные цифры.
   if(minDown>0 && enteredText==='' && !commitInput) downInput.value=String(minDown);
@@ -269,9 +276,11 @@ function calculateProducts(commitInput=false){
   else if(commitInput && enteredText!=='') downInput.value=String(down);
   $('productCostLabel').textContent=fmt(cost);
   $('productDownLabel').textContent=fmt(down);
-  $('productDownRule').textContent=cost>=300000
-    ? 'Обязательный минимальный взнос: 20% от себестоимости товара. Сумму можно увеличить.'
-    : 'Взнос необязателен. При желании можно внести любую сумму.';
+  $('productDownRule').textContent=noDown
+    ? 'Первоначальный взнос отключён.'
+    : cost>=300000
+      ? 'Обязательный минимальный взнос: 20% от себестоимости товара. Сумму можно увеличить.'
+      : 'Взнос необязателен. При желании можно внести любую сумму.';
   updateProductGuaranteeRule(cost);
   if(!validTerm(rawTerm)){
     $('productPayment').textContent='—';
@@ -382,6 +391,11 @@ $('productCost').addEventListener('input',calculateProducts);
 $('productCost').addEventListener('change',()=>{if($('productCost').value.trim()!=='') $('productCost').value=String(clampCost($('productCost').value));calculateProducts();});
 $('productDown').addEventListener('input',()=>calculateProducts(false));
 $('productDown').addEventListener('change',()=>calculateProducts(true));
+$('pnoDown').addEventListener('change',()=>{
+  if($('pnoDown').checked) $('productDown').value='0';
+  else $('productDown').value='';
+  calculateProducts(true);
+});
 bindTermInput('productTerm',calculateProducts);
 $('ecost').addEventListener('input',calculateElectronics);
 $('ecost').addEventListener('change',()=>{if($('ecost').value.trim()!=='') $('ecost').value=String(clampCost($('ecost').value));calculateElectronics();});
