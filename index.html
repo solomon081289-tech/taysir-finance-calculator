@@ -293,8 +293,8 @@ function calculateProducts(commitInput=false){
   let balance;
   if(hasDown){
     const rate=productRatesWithDown[term];
-    // Наценка начисляется на остаток себестоимости после первоначального взноса.
-    balance=Math.max(0,(cost-down)*(1+rate*term));
+    // Сначала наценка начисляется на полную себестоимость, затем вычитается первоначальный взнос.
+    balance=Math.max(0,cost*(1+rate*term)-down);
   }else{
     const rate=productRatesNoDown[term];
     // Для себестоимости 5 000–9 900 ₽ применяется отдельная общая наценка за весь срок.
