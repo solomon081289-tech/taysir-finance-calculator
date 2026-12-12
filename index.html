@@ -289,16 +289,21 @@ function calculateProducts(commitInput=false){
     return;
   }
   const term=Number(rawTerm);
-  const hasDown=down>0;
+  // Для режима «Со взносом» и режима «Без взноса» используются РАЗНЫЕ таблицы ставок.
+  // Наличие взноса определяется фактической суммой, а не только состоянием чекбокса.
+  const hasDown = !noDown && down > 0;
+  const selectedProductRates = hasDown ? productRatesWithDown : productRatesNoDown;
+  const selectedRate = selectedProductRates[term];
   let balance;
   if(hasDown){
-    const rate=productRatesWithDown[term];
-    // Сначала наценка начисляется на полную себестоимость, затем вычитается первоначальный взнос.
-    balance=Math.max(0,cost*(1+rate*term)-down);
+    // Тариф «Со взносом»: наценка по отдельной таблице начисляется на полную себестоимость,
+    // после чего из итоговой суммы вычитается первоначальный взнос.
+    balance=Math.max(0,cost*(1+selectedRate*term)-down);
   }else{
-    const rate=productRatesNoDown[term];
-    // Для себестоимости 5 000–9 900 ₽ применяется отдельная общая наценка за весь срок.
-    const price=cost*(1+(cost>=5000 && cost<=9900 ? smallProductTotalMarkup[term] : rate*term));
+    // Тариф «Без взноса»: отдельная таблица ставок; для товаров 5 000–9 900 ₽
+    // действует специальная общая наценка за весь срок.
+    const totalMarkup = cost>=5000 && cost<=9900 ? smallProductTotalMarkup[term] : selectedRate*term;
+    const price=cost*(1+totalMarkup);
     balance=Math.max(0,price);
   }
   const payment=balance>0?round50(balance/term):0;
