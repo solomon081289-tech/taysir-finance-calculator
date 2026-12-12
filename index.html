@@ -397,8 +397,8 @@ $('productCost').addEventListener('change',()=>{if($('productCost').value.trim()
 $('productDown').addEventListener('input',()=>calculateProducts(false));
 $('productDown').addEventListener('change',()=>calculateProducts(true));
 $('pnoDown').addEventListener('change',()=>{
-  if($('pnoDown').checked) $('productDown').value='0';
-  else $('productDown').value='';
+  // Чекбокс только отключает/включает поле взноса.
+  // Сохранённую сумму не обнуляем и не перезаписываем.
   calculateProducts(true);
 });
 bindTermInput('productTerm',calculateProducts);
@@ -407,8 +407,8 @@ $('ecost').addEventListener('change',()=>{if($('ecost').value.trim()!=='') $('ec
 $('edownInput').addEventListener('input',()=>calculateElectronics(false));
 $('edownInput').addEventListener('change',()=>calculateElectronics(true));
 $('enoDown').addEventListener('change',()=>{
-  if($('enoDown').checked) $('edownInput').value='0';
-  else $('edownInput').value='';
+  // Чекбокс только отключает/включает поле взноса.
+  // Сохранённую сумму не обнуляем и не перезаписываем.
   calculateElectronics(true);
 });
 bindTermInput('eterm',calculateElectronics);
