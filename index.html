@@ -307,10 +307,13 @@ function calculateProducts(commitInput=false){
     balance=Math.max(0,price);
   }
   const payment=balance>0?round50(balance/term):0;
-  const total=down+payment*term;
+  // В режиме со взносом итоговая сумма к оплате после взноса уменьшается на его размер.
+  // Показываем сумму оставшихся платежей; переплата считается с учётом уже внесённого взноса.
+  const total=payment*term;
+  const overpayment=total+down-cost;
   $('productPayment').textContent=fmt(payment);
   $('productTotal').textContent=fmt(total);
-  $('productOver').textContent=fmt(total-cost);
+  $('productOver').textContent=fmt(overpayment);
 }
 function getElectronicsMinimumDown(cost){
   if(cost>=150000) return Math.ceil(cost*0.25);
