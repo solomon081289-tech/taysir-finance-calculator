@@ -50,8 +50,17 @@ input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #35d07f2
 .no-down-toggle input{appearance:none;-webkit-appearance:none;width:24px;height:24px;min-width:24px;margin:0;border:2px solid #a8b4c7;border-radius:6px;background:#0c1627;display:grid;place-items:center;cursor:pointer}
 .no-down-toggle input:checked{background:#2563eb;border-color:#6da9ff}
 .no-down-toggle input:checked::after{content:"✓";color:#fff;font-size:17px;font-weight:900;line-height:1}
-#electronicsDownField.is-disabled{opacity:.45}
-#electronicsDownField.is-disabled input{display:none}
+#electronicsDownField.is-disabled,#productDownField.is-disabled{opacity:.58}
+#electronicsDownField.is-disabled input,#productDownField.is-disabled input{
+  display:block;
+  color:#9aa6b8;
+  background:#202b3b;
+  border-color:#526176;
+  cursor:not-allowed;
+  box-shadow:none;
+}
+#electronicsDownField.is-disabled .labelrow .value,
+#productDownField.is-disabled .labelrow .value{color:#9aa6b8}
 footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
 @media(max-width:760px){.wrap{padding:20px 13px 34px}.card{padding:18px}.category-switch button{font-size:18px;padding:13px 7px}.mode-switch button{font-size:14px;padding:13px 7px}}
 </style>
