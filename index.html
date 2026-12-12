@@ -273,7 +273,9 @@ function calculateProducts(commitInput=false){
   const minDown=noDown?0:(cost>=300000?Math.ceil(cost*0.20):0);
   const enteredText=downInput.value.trim();
   downField.classList.toggle('is-disabled',noDown);
-  downInput.disabled=noDown;
+  // Не отключаем input через disabled: сохраняем отображение значения и фокусируемость.
+  // readOnly блокирует редактирование, но оставляет сумму видимой.
+  downInput.readOnly=noDown;
   downInput.min=String(minDown);
   downInput.max=String(cost);
   const entered=noDown?0:(enteredText===''?minDown:Number(enteredText));
@@ -352,7 +354,9 @@ function calculateElectronics(commitInput=false){
   const downField=$('electronicsDownField');
   const enteredText=downInput.value.trim();
   downField.classList.toggle('is-disabled',noDown);
-  downInput.disabled=noDown;
+  // Не отключаем input через disabled: сохраняем отображение значения и фокусируемость.
+  // readOnly блокирует редактирование, но оставляет сумму видимой.
+  downInput.readOnly=noDown;
   downInput.min=String(minDown);
   downInput.max=String(cost);
   const enteredDown=noDown?0:(enteredText===''?minDown:Number(enteredText));
