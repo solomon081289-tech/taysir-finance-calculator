@@ -271,18 +271,19 @@ function calculateProducts(commitInput=false){
     return;
   }
   const term=Number(rawTerm);
-  const financed=Math.max(0,cost-down);
   const hasDown=down>0;
-  let price;
+  let balance;
   if(hasDown){
     const rate=productRatesWithDown[term];
-    price=financed*(1+rate*term);
+    // Сначала наценка начисляется на всю себестоимость, затем вычитается первый взнос.
+    balance=Math.max(0,cost*(1+rate*term)-down);
   }else{
     const rate=productRatesNoDown[term];
     // Для себестоимости 5 000–9 900 ₽ применяется отдельная общая наценка за весь срок.
-    price=cost*(1+(cost>=5000 && cost<=9900 ? smallProductTotalMarkup[term] : rate*term));
+    const price=cost*(1+(cost>=5000 && cost<=9900 ? smallProductTotalMarkup[term] : rate*term));
+    balance=Math.max(0,price);
   }
-  const payment=financed>0?round50(price/term):0;
+  const payment=balance>0?round50(balance/term):0;
   const total=down+payment*term;
   $('productPayment').textContent=fmt(payment);
   $('productTotal').textContent=fmt(total);
