@@ -345,8 +345,10 @@ function calculateElectronics(commitInput=false){
   }
   const term=Number(rawTerm);
   const rate=electronicsRates[term];
-  const markedPrice=cost*(1+rate*term);
-  const balance=Math.max(0,markedPrice-down);
+  // Наценка электроники начисляется только на остаток после первоначального взноса.
+  const financed=Math.max(0,cost-down);
+  const markedPrice=financed*(1+rate*term);
+  const balance=markedPrice;
   const payment=round50(balance/term);
   const installments=payment*term;
   const total=down+installments;
