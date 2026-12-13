@@ -501,8 +501,14 @@ function calculateProducts(commitInput=false){
   const entered=effectiveNoDown?0:(enteredText===''?minDown:Number(enteredText));
   const down=effectiveNoDown?0:Math.min(cost,Math.max(minDown,Number.isFinite(entered)?entered:minDown));
   // Обязательный минимум немедленно появляется в поле и не может быть ниже.
-  if(!effectiveNoDown && minDown>0 && (enteredText==='' || !Number.isFinite(Number(enteredText)) || Number(enteredText)<minDown)) downInput.value=String(minDown);
-  else if(!effectiveNoDown && commitInput && enteredText!=='') downInput.value=String(down);
+  // Не подменяем введённые цифры минимальным взносом во время набора.
+  // Иначе на мобильном устройстве первая цифра сразу заменяется минимумом,
+  // и пользователь не может ввести сумму больше него.
+  if(!effectiveNoDown && minDown>0 && (enteredText==='' || !Number.isFinite(Number(enteredText)))) {
+    downInput.value=String(minDown);
+  } else if(!effectiveNoDown && commitInput && enteredText!=='') {
+    downInput.value=String(down);
+  }
   if(!effectiveNoDown && downInput.value.trim()!=='') savedProductDownValue=downInput.value;
   $('productCostLabel').textContent=fmt(cost);
   $('productDownLabel').textContent=noDown ? fmt(Number(enteredText)||0) : fmt(down);
