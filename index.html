@@ -581,12 +581,13 @@ function calculateElectronics(commitInput=false){
   const enteredDown=noDown?0:(enteredText===''?minDown:Number(enteredText));
   const down=noDown?0:Math.min(cost,Math.max(minDown,Number.isFinite(enteredDown)?enteredDown:minDown));
   // Минимум показываем автоматически, когда поле ещё пустое.
-  // Во время набора не перезаписываем промежуточные цифры: иначе ввод
-  // суммы выше минимума сбрасывается после первой цифры.
+  // Во время набора не перезаписываем промежуточные цифры.
   if(minDown>0 && enteredText==='') downInput.value=String(minDown);
+  // После завершения ввода принудительно применяем обязательный минимум.
+  // Атрибут min сам по себе не запрещает ввод меньшего числа в type="number".
+  if(!noDown && commitInput && enteredText!=='') downInput.value=String(down);
+  // Сохраняем уже нормализованное значение, чтобы оно не возвращалось ниже минимума.
   if(!noDown && downInput.value.trim()!=='') savedElectronicsDownValue=downInput.value;
-  // Проверяем и нормализуем сумму только после завершения ввода (change/blur).
-  else if(commitInput && enteredText!=='') downInput.value=String(down);
 
   const ruleText=noDown?'Первоначальный взнос отключён.':cost>=150000?'Обязательный минимум: 25% от себестоимости.':cost>59999?'Обязательный минимум: 20% от себестоимости.':'Первоначальный взнос не обязателен.';
   $('ecostLabel').textContent=fmt(cost);
