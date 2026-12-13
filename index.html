@@ -50,7 +50,7 @@ input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #35d07f2
 .no-down-toggle input{appearance:none;-webkit-appearance:none;width:24px;height:24px;min-width:24px;margin:0;border:2px solid #a8b4c7;border-radius:6px;background:#0c1627;display:grid;place-items:center;cursor:pointer}
 .no-down-toggle input:checked{background:#22c55e;border-color:#86efac}
 .no-down-toggle input:checked::after{content:"✓";color:#fff;font-size:17px;font-weight:900;line-height:1}
-#electronicsDownField.is-disabled,#productDownField.is-disabled{opacity:.58}
+#electronicsDownField.is-disabled,#productDownField.is-disabled{opacity:.68}
 #electronicsDownField.is-disabled input,#productDownField.is-disabled input{
   display:block;
   color:#9aa6b8;
@@ -88,7 +88,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
       <div class="field">
         <label class="no-down-toggle"><input id="pwithDown" type="checkbox"><span>Со взносом</span></label>
       </div>
-      <div class="field" id="productDownField" hidden>
+      <div class="field" id="productDownField">
         <div class="labelrow"><label for="productDown">Первоначальный взнос, ₽</label><span class="value" id="productDownLabel">0 ₽</span></div>
         <input id="productDown" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="" placeholder="Введите сумму взноса" aria-label="Первоначальный взнос за товар в рублях">
         <div class="note" id="productDownRule">Взнос необязателен. При желании можно внести любую сумму.</div>
@@ -115,7 +115,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
     <div class="field">
       <label class="no-down-toggle"><input id="ewithDown" type="checkbox"><span>Со взносом</span></label>
     </div>
-    <div class="field" id="electronicsDownField" hidden>
+    <div class="field" id="electronicsDownField">
       <div class="labelrow"><label for="edownInput">Первоначальный взнос, ₽</label><span class="value" id="edownMinLabel">0 ₽</span></div>
       <input id="edownInput" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="" placeholder="Введите сумму взноса" aria-label="Первоначальный взнос за электронику в рублях">
       <div class="note" id="edownRule">Минимальный взнос определяется автоматически по себестоимости.</div>
@@ -251,7 +251,6 @@ function setCategory(category){
 $('tabProducts').addEventListener('click',()=>setCategory('products'));
 $('tabElectronics').addEventListener('click',()=>setCategory('electronics'));
 function calculateProducts(commitInput=false){
-  $('productDownField').hidden=!$('pwithDown').checked;
   const rawCost=$('productCost').value.trim();
   const rawTerm=$('productTerm').value;
   if(rawCost===''){
@@ -275,6 +274,8 @@ function calculateProducts(commitInput=false){
   // Не отключаем input через disabled: сохраняем отображение значения и фокусируемость.
   // readOnly блокирует редактирование, но оставляет сумму видимой.
   downInput.readOnly=noDown;
+  downInput.setAttribute('aria-disabled',String(noDown));
+  downInput.setAttribute('aria-disabled',String(noDown));
   downInput.min=String(minDown);
   downInput.max=String(cost);
   const entered=noDown?0:(enteredText===''?minDown:Number(enteredText));
@@ -336,7 +337,6 @@ function getElectronicsMinimumDown(cost){
   return 0;
 }
 function calculateElectronics(commitInput=false){
-  $('electronicsDownField').hidden=!$('ewithDown').checked;
   const rawCost=$('ecost').value.trim();
   const rawTerm=$('eterm').value;
   if(rawCost===''){
