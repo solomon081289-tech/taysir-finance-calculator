@@ -595,7 +595,9 @@ function calculateProducts(commitInput=false){
   }
   if(!effectiveNoDown && downInput.value.trim()!=='') savedProductDownValue=downInput.value;
   $('productCostLabel').textContent=fmt(cost);
-  $('productDownLabel').textContent=noDown ? fmt(Number(enteredText)||0) : fmt(down);
+  const displayedProductDown=noDown?(Number(enteredText)||0):down;
+  const displayedProductDownPercent=cost>0?(displayedProductDown/cost)*100:0;
+  $('productDownLabel').textContent=displayedProductDownPercent.toLocaleString('ru-RU',{maximumFractionDigits:1})+'%';
   const productMinDownPercent=cost>0?(minDown/cost)*100:0;
   $('productDownRule').textContent=noDown
     ? 'Первоначальный взнос отключён.'
