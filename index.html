@@ -696,7 +696,8 @@ function calculateElectronics(commitInput=false){
 
   const ruleText=noDown?'Первоначальный взнос отключён.':cost>=150000?'Обязательный минимум: 25% от себестоимости.':cost>59999?'Обязательный минимум: 20% от себестоимости.':'Первоначальный взнос не обязателен.';
   $('ecostLabel').textContent=fmt(cost);
-  $('edownMinLabel').textContent=noDown ? 'Сохранено: '+fmt(Number(enteredText)||0) : 'Минимум: '+fmt(minDown);
+  const minDownPercent=cost>0?(minDown/cost)*100:0;
+  $('edownMinLabel').textContent=noDown ? 'Сохранено: '+fmt(Number(enteredText)||0) : 'Минимум: '+minDownPercent.toLocaleString('ru-RU',{maximumFractionDigits:0})+'%';
   $('edownRule').textContent=noDown?ruleText:ruleText+' Сумму можно увеличить, но нельзя установить ниже минимума.';
   $('eguaranteeRule').textContent=cost>=150000
     ? '2 поручителя.'+(noDown?' Первоначальный взнос отключён.':' Минимальный взнос: 25% от себестоимости товара.')
