@@ -469,7 +469,7 @@ $('tabElectronics').addEventListener('click',()=>setCategory('electronics'));
 function calculateProducts(commitInput=false){
   const rawCost=$('productCost').value.trim();
   const rawTerm=$('productTerm').value;
-  const noDown=!$('pwithDown').checked;
+  let noDown=!$('pwithDown').checked;
   const downInput=$('productDown');
   const downField=$('productDownField');
   downField.classList.toggle('is-disabled',noDown);
@@ -489,7 +489,11 @@ function calculateProducts(commitInput=false){
   const cost=clampCost(rawCost);
   // От 300 000 ₽ взнос обязателен: включаем режим автоматически.
   if(cost>=300000 && !$('pwithDown').checked) $('pwithDown').checked=true;
-  const effectiveNoDown=!$('pwithDown').checked;
+  noDown=!$('pwithDown').checked;
+  downField.classList.toggle('is-disabled',noDown);
+  downInput.disabled=noDown;
+  downInput.setAttribute('aria-disabled',String(noDown));
+  const effectiveNoDown=noDown;
   const minDown=effectiveNoDown?0:(cost>=300000?Math.ceil(cost*0.20):0);
   const enteredText=downInput.value.trim();
   downInput.min=String(minDown);
@@ -554,7 +558,7 @@ function getElectronicsMinimumDown(cost){
 function calculateElectronics(commitInput=false){
   const rawCost=$('ecost').value.trim();
   const rawTerm=$('eterm').value;
-  const noDown=!$('ewithDown').checked;
+  let noDown=!$('ewithDown').checked;
   const downInput=$('edownInput');
   const downField=$('electronicsDownField');
   downField.classList.toggle('is-disabled',noDown);
@@ -577,7 +581,11 @@ function calculateElectronics(commitInput=false){
   const cost=clampCost(rawCost);
   // Для электроники от 60 000 ₽ взнос обязателен: включаем его автоматически.
   if(cost>59999 && !$('ewithDown').checked) $('ewithDown').checked=true;
-  const effectiveNoDown=!$('ewithDown').checked;
+  noDown=!$('ewithDown').checked;
+  downField.classList.toggle('is-disabled',noDown);
+  downInput.disabled=noDown;
+  downInput.setAttribute('aria-disabled',String(noDown));
+  const effectiveNoDown=noDown;
   const minDown=effectiveNoDown?0:getElectronicsMinimumDown(cost);
   const enteredText=downInput.value.trim();
   downInput.min=String(minDown);
