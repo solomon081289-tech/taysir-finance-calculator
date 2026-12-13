@@ -63,6 +63,100 @@ input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #35d07f2
 #productDownField.is-disabled .labelrow .value{color:#9aa6b8}
 footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
 @media(max-width:760px){.wrap{padding:20px 13px 34px}.card{padding:18px}.category-switch button{font-size:18px;padding:13px 7px}.mode-switch button{font-size:14px;padding:13px 7px}}
+
+/* TAISIR emerald & gold visual theme */
+:root{
+ --bg:#031b12;--panel:#062719;--panel2:#0a3522;--line:#b98524;
+ --text:#fff9df;--muted:#d4d0b7;--green:#39df65;--green2:#0b3c25;
+ --blue:#e9bd45;--red:#e34b3f;--gold:#f5c64f;--gold2:#a96808;
+}
+body{
+ background:
+  radial-gradient(ellipse at 50% 12%,rgba(13,105,57,.48),transparent 42%),
+  radial-gradient(ellipse at 50% 100%,rgba(191,119,20,.19),transparent 34%),
+  repeating-linear-gradient(135deg,rgba(230,177,54,.035) 0 1px,transparent 1px 34px),
+  linear-gradient(145deg,#03170f 0%,#052819 48%,#01150d 100%);
+ color:var(--text);
+}
+.wrap{width:min(1120px,100%);padding:26px 18px 48px}
+header{margin:12px 0 28px}
+.brand{
+ font-size:clamp(34px,7vw,58px);letter-spacing:.15em;
+ background:linear-gradient(180deg,#fff4ae 0%,#ffd65a 28%,#b66c08 54%,#ffe98b 76%,#a45b05 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ text-shadow:0 3px 20px rgba(255,188,44,.28);margin-bottom:8px;
+}
+h1{color:#f8e7a6;font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-spacing:.01em}
+.category-switch{
+ max-width:680px;background:rgba(0,20,12,.88);border:1px solid #b87c18;
+ border-radius:17px;padding:5px;box-shadow:0 0 18px rgba(239,177,44,.13);
+}
+.category-switch button{background:transparent;color:#f8f2d9;border-radius:12px}
+.category-switch button.active,
+.category-switch button#tabProducts.active{
+ background:linear-gradient(180deg,#fff0a0 0%,#f7c94e 38%,#c77b08 100%);
+ color:#1a1608;box-shadow:0 4px 18px rgba(255,184,35,.32),inset 0 1px 1px #fff7c7;
+}
+.category-switch button#tabElectronics.active{
+ background:linear-gradient(180deg,#fbe58d,#c58a1c 70%,#8d570c);
+ color:#171307;box-shadow:0 4px 18px rgba(255,184,35,.3);
+}
+.card{
+ position:relative;overflow:hidden;
+ background:linear-gradient(145deg,rgba(3,35,21,.97),rgba(2,24,15,.98));
+ border:2px solid #c48a22;border-radius:24px;padding:24px;
+ box-shadow:0 18px 48px rgba(0,0,0,.48),0 0 22px rgba(255,186,47,.13),inset 0 0 24px rgba(13,109,57,.12);
+}
+.card:before{
+ content:"";position:absolute;inset:7px;border:1px solid rgba(241,193,76,.22);
+ border-radius:17px;pointer-events:none;
+}
+.card h2{color:#f7df98;font-family:Georgia,"Times New Roman",serif;font-size:23px;position:relative}
+label{color:#fff7dd}
+.value{color:#f6ca54}
+input[type=number],input[type=text],select{
+ background:rgba(0,19,12,.88);border:1px solid #d4a63d;border-radius:11px;
+ color:#fffdf2;box-shadow:inset 0 2px 8px rgba(0,0,0,.25);
+}
+input:focus,select:focus{border-color:#ffe28a;box-shadow:0 0 0 3px rgba(255,196,61,.17),0 0 14px rgba(255,191,45,.2)}
+.results{border-top:1px solid rgba(224,174,62,.4)}
+.result{color:#e2ddc6;border-bottom:1px solid rgba(224,174,62,.16)}
+.result strong{color:#fff8df}
+.result.main{
+ background:linear-gradient(145deg,#073b25,#02190f);
+ border:2px solid #e5b53f;border-radius:17px;color:#fff4c9;
+ box-shadow:0 0 20px rgba(241,181,44,.17),inset 0 0 20px rgba(18,108,58,.15);
+ text-align:center;display:block;padding:18px;margin:7px 0 14px;
+}
+.result.main span{display:block;font-size:16px;font-weight:700;color:#fff6d6}
+.result.main strong{
+ display:block;color:#ffd65a;font-family:Georgia,"Times New Roman",serif;
+ font-size:clamp(29px,4vw,42px);line-height:1.25;margin-top:3px;
+ text-shadow:0 2px 14px rgba(255,190,44,.28)
+}
+.result.total strong{color:#ffd15a}
+.note{color:#d1c9a9}
+#eguaranteeRule,#productGuaranteeRule{color:#ffcf5c;font-weight:700}
+.electronics .value{color:#f6ca54}
+.electronics .result.main{background:linear-gradient(145deg,#073b25,#02190f);border-color:#e5b53f;color:#fff4c9}
+.electronics .result.main strong,.electronics .result.total strong{color:#ffd65a}
+.electronics input:focus,.electronics select:focus{border-color:#ffe28a;box-shadow:0 0 0 3px rgba(255,196,61,.17)}
+.no-down-toggle{color:#fff7dd}
+.no-down-toggle input{border:2px solid #d6aa43;background:#092819}
+.no-down-toggle input:checked{background:linear-gradient(145deg,#ffe58a,#d28a12);border-color:#ffe7a0}
+.no-down-toggle input:checked::after{color:#1b1607}
+#electronicsDownField.is-disabled input,#productDownField.is-disabled input{color:#bcb69f;background:#17291f;border-color:#796b45}
+#electronicsDownField.is-disabled .labelrow .value,#productDownField.is-disabled .labelrow .value{color:#b7a77a}
+#productGuaranteeRule{background:rgba(4,38,23,.82);border:1px solid #b98524;border-radius:13px;padding:14px 17px;margin-top:16px}
+footer{color:#a99b72}
+@media(max-width:760px){
+ .wrap{padding:18px 12px 30px}
+ .card{padding:18px;border-radius:19px}
+ .card h2{font-size:20px}
+ .brand{letter-spacing:.1em}
+ .result.main strong{font-size:32px}
+}
+
 </style>
 </head>
 <body>
@@ -375,7 +469,7 @@ function calculateElectronics(commitInput=false){
   // Во время набора не перезаписываем промежуточные цифры: иначе ввод
   // суммы выше минимума сбрасывается после первой цифры.
   if(minDown>0 && enteredText==='' && !commitInput) downInput.value=String(minDown);
-  if(!noDown && downInput.value.trim()!=='') savedProductDownValue=downInput.value;
+  if(!noDown && downInput.value.trim()!=='') savedElectronicsDownValue=downInput.value;
   // Проверяем и нормализуем сумму только после завершения ввода (change/blur).
   else if(commitInput && enteredText!=='') downInput.value=String(down);
 
