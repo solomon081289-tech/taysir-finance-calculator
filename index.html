@@ -48,7 +48,7 @@ input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #35d07f2
 .electronics input:focus,.electronics select:focus{border-color:#6da9ff;box-shadow:0 0 0 3px #6da9ff20}
 .no-down-toggle{display:flex;align-items:center;gap:12px;width:fit-content;cursor:pointer;font-size:16px;font-weight:700;color:#f5f7fb}
 .no-down-toggle input{appearance:none;-webkit-appearance:none;width:24px;height:24px;min-width:24px;margin:0;border:2px solid #a8b4c7;border-radius:6px;background:#0c1627;display:grid;place-items:center;cursor:pointer}
-.no-down-toggle input:checked{background:#2563eb;border-color:#6da9ff}
+.no-down-toggle input:checked{background:#22c55e;border-color:#86efac}
 .no-down-toggle input:checked::after{content:"✓";color:#fff;font-size:17px;font-weight:900;line-height:1}
 #electronicsDownField.is-disabled,#productDownField.is-disabled{opacity:.58}
 #electronicsDownField.is-disabled input,#productDownField.is-disabled input{
@@ -86,7 +86,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
         <input id="productCost" type="number" inputmode="numeric" min="5000" max="1000000" step="1" placeholder="Введите себестоимость" value="" aria-label="Себестоимость товара в рублях">
       </div>
       <div class="field">
-        <label class="no-down-toggle"><input id="pnoDown" type="checkbox"><span>Без первоначального взноса</span></label>
+        <label class="no-down-toggle"><input id="pwithDown" type="checkbox"><span>Со взносом</span></label>
       </div>
       <div class="field" id="productDownField">
         <div class="labelrow"><label for="productDown">Первоначальный взнос, ₽</label><span class="value" id="productDownLabel">0 ₽</span></div>
@@ -113,7 +113,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
       <input id="ecost" type="number" inputmode="numeric" min="5000" max="1000000" step="1" placeholder="Введите себестоимость" value="" aria-label="Себестоимость электроники в рублях">
     </div>
     <div class="field">
-      <label class="no-down-toggle"><input id="enoDown" type="checkbox"><span>Без первоначального взноса</span></label>
+      <label class="no-down-toggle"><input id="ewithDown" type="checkbox"><span>Со взносом</span></label>
     </div>
     <div class="field" id="electronicsDownField">
       <div class="labelrow"><label for="edownInput">Первоначальный взнос, ₽</label><span class="value" id="edownMinLabel">0 ₽</span></div>
@@ -265,7 +265,7 @@ function calculateProducts(commitInput=false){
     return;
   }
   const cost=clampCost(rawCost);
-  const noDown=$('pnoDown').checked;
+  const noDown=!$('pwithDown').checked;
   const downInput=$('productDown');
   const downField=$('productDownField');
   const minDown=noDown?0:(cost>=300000?Math.ceil(cost*0.20):0);
@@ -352,7 +352,7 @@ function calculateElectronics(commitInput=false){
     return;
   }
   const cost=clampCost(rawCost);
-  const noDown=$('enoDown').checked;
+  const noDown=!$('ewithDown').checked;
   const minDown=noDown?0:getElectronicsMinimumDown(cost);
   const downInput=$('edownInput');
   const downField=$('electronicsDownField');
@@ -418,8 +418,8 @@ $('productCost').addEventListener('input',calculateProducts);
 $('productCost').addEventListener('change',()=>{if($('productCost').value.trim()!=='') $('productCost').value=String(clampCost($('productCost').value));calculateProducts();});
 $('productDown').addEventListener('input',()=>calculateProducts(false));
 $('productDown').addEventListener('change',()=>calculateProducts(true));
-$('pnoDown').addEventListener('change',()=>{
-  // Чекбокс только отключает/включает поле взноса.
+$('pwithDown').addEventListener('change',()=>{
+  // Галочка «Со взносом» включает поле и учитывает сумму взноса.
   // Сохранённую сумму не обнуляем и не перезаписываем.
   calculateProducts(true);
 });
@@ -428,8 +428,8 @@ $('ecost').addEventListener('input',calculateElectronics);
 $('ecost').addEventListener('change',()=>{if($('ecost').value.trim()!=='') $('ecost').value=String(clampCost($('ecost').value));calculateElectronics();});
 $('edownInput').addEventListener('input',()=>calculateElectronics(false));
 $('edownInput').addEventListener('change',()=>calculateElectronics(true));
-$('enoDown').addEventListener('change',()=>{
-  // Чекбокс только отключает/включает поле взноса.
+$('ewithDown').addEventListener('change',()=>{
+  // Галочка «Со взносом» включает поле и учитывает сумму взноса.
   // Сохранённую сумму не обнуляем и не перезаписываем.
   calculateElectronics(true);
 });
