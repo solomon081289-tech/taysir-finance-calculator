@@ -487,18 +487,19 @@ function calculateProducts(commitInput=false){
     return;
   }
   const cost=clampCost(rawCost);
-  const minDown=noDown?0:(cost>=300000?Math.ceil(cost*0.20):0);
+  // От 300 000 ₽ взнос обязателен: включаем режим автоматически.
+  if(cost>=300000 && !$('pwithDown').checked) $('pwithDown').checked=true;
+  const effectiveNoDown=!$('pwithDown').checked;
+  const minDown=effectiveNoDown?0:(cost>=300000?Math.ceil(cost*0.20):0);
   const enteredText=downInput.value.trim();
   downInput.min=String(minDown);
   downInput.max=String(cost);
-  const entered=noDown?0:(enteredText===''?minDown:Number(enteredText));
-  const down=noDown?0:Math.min(cost,Math.max(minDown,Number.isFinite(entered)?entered:minDown));
-  // Автоматически подставляем обязательный минимум только в пустое поле.
-  // Во время набора не перезаписываем промежуточные цифры.
-  if(minDown>0 && enteredText==='') downInput.value=String(minDown);
-  if(!noDown && downInput.value.trim()!=='') savedProductDownValue=downInput.value;
-  // Проверяем минимум и максимальную сумму после завершения ввода.
-  else if(commitInput && enteredText!=='') downInput.value=String(down);
+  const entered=effectiveNoDown?0:(enteredText===''?minDown:Number(enteredText));
+  const down=effectiveNoDown?0:Math.min(cost,Math.max(minDown,Number.isFinite(entered)?entered:minDown));
+  // Обязательный минимум немедленно появляется в поле и не может быть ниже.
+  if(!effectiveNoDown && minDown>0 && (enteredText==='' || !Number.isFinite(Number(enteredText)) || Number(enteredText)<minDown)) downInput.value=String(minDown);
+  else if(!effectiveNoDown && commitInput && enteredText!=='') downInput.value=String(down);
+  if(!effectiveNoDown && downInput.value.trim()!=='') savedProductDownValue=downInput.value;
   $('productCostLabel').textContent=fmt(cost);
   $('productDownLabel').textContent=noDown ? fmt(Number(enteredText)||0) : fmt(down);
   $('productDownRule').textContent=noDown
@@ -574,20 +575,21 @@ function calculateElectronics(commitInput=false){
     return;
   }
   const cost=clampCost(rawCost);
-  const minDown=noDown?0:getElectronicsMinimumDown(cost);
+  // Для электроники от 60 000 ₽ взнос обязателен: включаем его автоматически.
+  if(cost>59999 && !$('ewithDown').checked) $('ewithDown').checked=true;
+  const effectiveNoDown=!$('ewithDown').checked;
+  const minDown=effectiveNoDown?0:getElectronicsMinimumDown(cost);
   const enteredText=downInput.value.trim();
   downInput.min=String(minDown);
   downInput.max=String(cost);
-  const enteredDown=noDown?0:(enteredText===''?minDown:Number(enteredText));
-  const down=noDown?0:Math.min(cost,Math.max(minDown,Number.isFinite(enteredDown)?enteredDown:minDown));
-  // Минимум показываем автоматически, когда поле ещё пустое.
-  // Во время набора не перезаписываем промежуточные цифры.
-  if(minDown>0 && enteredText==='') downInput.value=String(minDown);
-  // После завершения ввода принудительно применяем обязательный минимум.
-  // Атрибут min сам по себе не запрещает ввод меньшего числа в type="number".
-  if(!noDown && commitInput && enteredText!=='') downInput.value=String(down);
-  // Сохраняем уже нормализованное значение, чтобы оно не возвращалось ниже минимума.
-  if(!noDown && downInput.value.trim()!=='') savedElectronicsDownValue=downInput.value;
+  const enteredDown=effectiveNoDown?0:(enteredText===''?minDown:Number(enteredText));
+  const down=effectiveNoDown?0:Math.min(cost,Math.max(minDown,Number.isFinite(enteredDown)?enteredDown:minDown));
+  // При достижении порога минимум автоматически появляется в поле.
+  // При повышении себестоимости он сразу увеличивается, если старый взнос ниже нового минимума.
+  if(!effectiveNoDown && minDown>0 && (enteredText==='' || !Number.isFinite(Number(enteredText)) || Number(enteredText)<minDown)) downInput.value=String(minDown);
+  else if(!effectiveNoDown && commitInput && enteredText!=='') downInput.value=String(down);
+  // Сохраняем только нормализованную сумму.
+  if(!effectiveNoDown && downInput.value.trim()!=='') savedElectronicsDownValue=downInput.value;
 
   const ruleText=noDown?'Первоначальный взнос отключён.':cost>=150000?'Обязательный минимум: 25% от себестоимости.':cost>59999?'Обязательный минимум: 20% от себестоимости.':'Первоначальный взнос не обязателен.';
   $('ecostLabel').textContent=fmt(cost);
