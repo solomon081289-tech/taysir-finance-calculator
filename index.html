@@ -615,7 +615,7 @@ function calculateProducts(commitInput=false){
   const term=Number(rawTerm);
   // Для режима «Со взносом» и режима «Без взноса» используются РАЗНЫЕ таблицы ставок.
   // Наличие взноса определяется фактической суммой, а не только состоянием чекбокса.
-  const hasDown = !noDown && down > 0;
+  const hasDown = !noDown;
   const selectedProductRates = hasDown ? productRatesWithDown : productRatesNoDown;
   const selectedRate = selectedProductRates[term];
   let balance;
