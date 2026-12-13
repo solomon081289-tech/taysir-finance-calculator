@@ -301,7 +301,7 @@ body.theme-electronics .card .results .result.main strong{color:#ffd65a}
       </div>
       <div class="field" id="productDownField">
         <div class="labelrow"><label for="productDown">Первоначальный взнос, ₽</label><span class="value" id="productDownLabel">0 ₽</span></div>
-        <input id="productDown" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="" placeholder="Введите сумму взноса" aria-label="Первоначальный взнос за товар в рублях">
+        <input id="productDown" disabled type="number" inputmode="numeric" min="0" max="1000000" step="1" value="" placeholder="Введите сумму взноса" aria-label="Первоначальный взнос за товар в рублях">
         <div class="note" id="productDownRule">Взнос необязателен. При желании можно внести любую сумму.</div>
       </div>
       <div class="field"><div class="labelrow"><label for="productTerm">Срок рассрочки</label></div><input id="productTerm" type="text" inputmode="numeric" pattern="3|4|5|6|7|8|9|10|11|12" maxlength="2" placeholder="3–12 месяцев" aria-label="Срок рассрочки в месяцах" autocomplete="off"></div>
@@ -328,7 +328,7 @@ body.theme-electronics .card .results .result.main strong{color:#ffd65a}
     </div>
     <div class="field" id="electronicsDownField">
       <div class="labelrow"><label for="edownInput">Первоначальный взнос, ₽</label><span class="value" id="edownMinLabel">0 ₽</span></div>
-      <input id="edownInput" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="" placeholder="Введите сумму взноса" aria-label="Первоначальный взнос за электронику в рублях">
+      <input id="edownInput" disabled type="number" inputmode="numeric" min="0" max="1000000" step="1" value="" placeholder="Введите сумму взноса" aria-label="Первоначальный взнос за электронику в рублях">
       <div class="note" id="edownRule">Минимальный взнос определяется автоматически по себестоимости.</div>
     </div>
     <div class="field">
@@ -655,6 +655,9 @@ bindTermInput('eterm',calculateElectronics);
 
 // При открытии калькулятора активна зелёная тема товаров; переключение включает синюю тему электроники.
 setCategory('products');
+// Сразу применяем состояние чекбоксов при загрузке страницы.
+calculateProducts();
+calculateElectronics();
 // При открытии калькулятора поля остаются пустыми до ввода себестоимости и срока.
 </script>
 </body>
