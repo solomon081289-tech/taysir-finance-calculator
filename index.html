@@ -318,6 +318,46 @@ body.theme-electronics .no-down-toggle input:checked{background:#155bd5!importan
 #electronicsDownField.is-disabled .labelrow .value,#productDownField.is-disabled .labelrow .value{color:#87919b!important}
 footer{color:#7b8793!important}
 
+
+/* Improve readability of calculator labels and result rows */
+.card .results .result,
+body.theme-electronics .card .results .result{
+  font-size:17px!important;
+  font-weight:700!important;
+  line-height:1.4!important;
+}
+.card .results .result span{
+  font-size:17px!important;
+  font-weight:700!important;
+  color:#303943!important;
+}
+.card .results .result strong{
+  font-size:19px!important;
+  font-weight:800!important;
+  color:#17202a!important;
+}
+.card .results .result.main span{font-size:17px!important;font-weight:750!important}
+.card .results .result.main strong{font-size:20px!important;font-weight:850!important}
+.card .field label,.card .labelrow label{
+  font-size:16px!important;
+  font-weight:750!important;
+}
+body.theme-electronics .card .results .result span{color:#303d50!important}
+body.theme-electronics .card .results .result strong{color:#172b49!important}
+body.theme-products .card .results .result.main strong,
+body.theme-products .card .results .result.total strong{color:#13813b!important}
+body.theme-electronics .card .results .result.main strong,
+body.theme-electronics .card .results .result.total strong{color:#155bd5!important}
+@media(max-width:700px){
+ .card .results .result,
+ body.theme-electronics .card .results .result{font-size:15px!important}
+ .card .results .result span{font-size:15px!important;font-weight:700!important}
+ .card .results .result strong{font-size:17px!important;font-weight:800!important}
+ .card .results .result.main span{font-size:15px!important}
+ .card .results .result.main strong{font-size:18px!important}
+ .card .field label,.card .labelrow label{font-size:15px!important}
+}
+
 </style>
 </head>
 <body>
