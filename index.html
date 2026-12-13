@@ -248,6 +248,32 @@ body.theme-products .category-switch button#tabProducts.active{
  .card .results .result.main strong{font-size:30px}
 }
 
+
+/* Monthly payment amount uses the same visual treatment as the contract total */
+.card .results .result.main{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ text-align:left;background:transparent;border:0;border-radius:0;
+ border-bottom:1px solid rgba(224,174,62,.16);
+ box-shadow:none;padding:10px 4px;margin:0;color:#e2ddc6;
+}
+.card .results .result.main span{
+ display:inline;font-size:13px;font-weight:400;color:inherit;
+}
+.card .results .result.main strong{
+ display:inline;color:#ffd15a;font-family:inherit;font-size:18px;
+ font-weight:800;line-height:inherit;margin:0;text-shadow:none;
+}
+body.theme-electronics .card .results .result.main{
+ background:transparent;border:0;border-bottom:1px solid rgba(115,169,235,.2);
+ box-shadow:none;color:#d4e4fb;
+}
+body.theme-electronics .card .results .result.main strong{color:#ffd65a}
+@media(max-width:700px){
+ .card .results .result.main{display:flex;padding:8px 3px;margin:0}
+ .card .results .result.main span{font-size:12px}
+ .card .results .result.main strong{font-size:16px}
+}
+
 </style>
 </head>
 <body>
