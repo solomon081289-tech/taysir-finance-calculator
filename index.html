@@ -157,6 +157,97 @@ footer{color:#a99b72}
  .result.main strong{font-size:32px}
 }
 
+
+/* Compact two-theme calculator layout based on approved mockup */
+body{transition:background .25s ease,color .25s ease}
+.wrap{width:min(1120px,100%);padding:12px 16px 28px}
+header{margin:2px 0 12px}
+.brand{font-size:clamp(25px,4vw,38px);letter-spacing:.13em;margin:0;line-height:1.08}
+h1{font-size:clamp(17px,2.8vw,24px);margin:3px 0 0;letter-spacing:0}
+.category-switch{max-width:680px;margin:0 auto 12px;padding:4px;gap:5px}
+.category-switch button{min-height:48px;padding:9px 8px;font-size:16px}
+.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;row-gap:0;padding:20px}
+.card h2{grid-column:1/-1;font-size:17px;margin:0 0 12px}
+.card .field{grid-column:1;margin-bottom:12px}
+.card .results{grid-column:2;grid-row:2 / span 4;align-self:stretch;border:1px solid rgba(224,174,62,.48);border-radius:16px;padding:12px;margin:0;display:flex;flex-direction:column;justify-content:center}
+.card .results .result{padding:10px 4px;font-size:13px}
+.card .results .result.main{margin:4px 0 10px;padding:14px 8px}
+.card .results .result.main span{font-size:14px}
+.card .results .result.main strong{font-size:clamp(27px,3.2vw,38px)}
+.card#productsCalculator .results{grid-row:2 / span 4}
+#electronicsPanel .card .results{grid-row:2 / span 4}
+#electronicsPanel .card>#eguaranteeRule{grid-column:1/-1}
+#productGuaranteeRule{margin:10px 2px 0;padding:10px 14px}
+.no-down-toggle{font-size:14px}
+input[type=number],input[type=text],select{padding:11px 12px;font-size:15px}
+.labelrow{margin-bottom:6px}
+.note{margin-top:7px}
+body.theme-products{
+ background:
+  radial-gradient(ellipse at 50% 10%,rgba(13,105,57,.5),transparent 43%),
+  repeating-linear-gradient(135deg,rgba(230,177,54,.035) 0 1px,transparent 1px 34px),
+  linear-gradient(145deg,#03170f 0%,#052819 48%,#01150d 100%);
+}
+body.theme-electronics{
+ --green:#55b8ff;--green2:#062d60;--line:#4b83ce;--muted:#c7d9f4;
+ background:
+  radial-gradient(ellipse at 50% 10%,rgba(22,91,184,.56),transparent 44%),
+  repeating-linear-gradient(135deg,rgba(230,177,54,.035) 0 1px,transparent 1px 34px),
+  linear-gradient(145deg,#020d25 0%,#061d43 48%,#010a1d 100%);
+}
+body.theme-electronics .card{
+ background:linear-gradient(145deg,rgba(5,30,72,.98),rgba(2,15,43,.98));
+ border-color:#d2a13a;
+ box-shadow:0 18px 48px rgba(0,0,0,.5),0 0 22px rgba(55,135,255,.2),inset 0 0 24px rgba(25,95,190,.16);
+}
+body.theme-electronics .card:before{border-color:rgba(120,177,255,.22)}
+body.theme-electronics .card h2{color:#f7df98}
+body.theme-electronics input[type=number],body.theme-electronics input[type=text],body.theme-electronics select{
+ background:rgba(2,17,45,.92);border-color:#76a9ed;color:#fff;
+}
+body.theme-electronics input:focus,body.theme-electronics select:focus{
+ border-color:#8bc4ff;box-shadow:0 0 0 3px rgba(66,153,255,.2),0 0 14px rgba(66,153,255,.2)
+}
+body.theme-electronics .value{color:#78bdff}
+body.theme-electronics .results{border-color:rgba(115,169,235,.5)}
+body.theme-electronics .result{border-bottom-color:rgba(115,169,235,.2);color:#d4e4fb}
+body.theme-electronics .result.main{
+ background:linear-gradient(145deg,#073a83,#031a43);border-color:#e5b53f;color:#fff4c9;
+ box-shadow:0 0 20px rgba(54,137,255,.23),inset 0 0 20px rgba(18,82,175,.2)
+}
+body.theme-electronics .result.main strong,body.theme-electronics .result.total strong{color:#ffd65a}
+body.theme-electronics .no-down-toggle input{border-color:#82b8f5;background:#061d43}
+body.theme-electronics .no-down-toggle input:checked{background:linear-gradient(145deg,#78c9ff,#1265d8);border-color:#b4dcff}
+body.theme-electronics #electronicsDownField.is-disabled input{background:#1a2e4a;border-color:#536f94;color:#aebed2}
+body.theme-electronics #electronicsDownField.is-disabled .labelrow .value{color:#9ab6d8}
+body.theme-electronics #eguaranteeRule{color:#ffd36a}
+body.theme-electronics .note{color:#c3d6f2}
+body.theme-electronics .category-switch{background:rgba(2,14,38,.9);border-color:#b98524}
+body.theme-electronics .category-switch button#tabElectronics.active{
+ background:linear-gradient(180deg,#8ed5ff 0%,#248bfa 48%,#0752bd 100%);
+ color:#fff;box-shadow:0 4px 18px rgba(33,133,255,.4),inset 0 1px 1px #d8f1ff;
+}
+body.theme-electronics .category-switch button#tabProducts.active{
+ background:linear-gradient(180deg,#fff0a0 0%,#f7c94e 38%,#c77b08 100%);color:#1a1608;
+}
+body.theme-products .category-switch button#tabProducts.active{
+ background:linear-gradient(180deg,#fff0a0 0%,#f7c94e 38%,#c77b08 100%);color:#1a1608;
+}
+@media(max-width:700px){
+ .wrap{padding:10px 10px 22px}
+ header{margin:0 0 10px}
+ .brand{font-size:27px;letter-spacing:.1em}
+ h1{font-size:17px;margin-top:2px}
+ .category-switch{margin-bottom:10px}
+ .category-switch button{min-height:43px;font-size:14px}
+ .card{display:block;padding:15px;border-radius:19px}
+ .card h2{font-size:16px;margin-bottom:13px}
+ .card .field{margin-bottom:13px}
+ .card .results{display:block;margin-top:8px;padding:10px}
+ .card .results .result{font-size:12px;padding:8px 3px}
+ .card .results .result.main strong{font-size:30px}
+}
+
 </style>
 </head>
 <body>
@@ -338,6 +429,8 @@ function updateProductGuaranteeRule(cost){
 }
 function setCategory(category){
   const products=category==='products';
+  document.body.classList.toggle('theme-products',products);
+  document.body.classList.toggle('theme-electronics',!products);
   $('productsPanel').hidden=!products;
   $('electronicsPanel').hidden=products;
   $('tabProducts').classList.toggle('active',products);
@@ -538,6 +631,8 @@ $('ewithDown').addEventListener('change',()=>{
 });
 bindTermInput('eterm',calculateElectronics);
 
+// При открытии калькулятора активна зелёная тема товаров; переключение включает синюю тему электроники.
+setCategory('products');
 // При открытии калькулятора поля остаются пустыми до ввода себестоимости и срока.
 </script>
 </body>
