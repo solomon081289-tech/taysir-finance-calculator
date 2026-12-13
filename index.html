@@ -596,10 +596,11 @@ function calculateProducts(commitInput=false){
   if(!effectiveNoDown && downInput.value.trim()!=='') savedProductDownValue=downInput.value;
   $('productCostLabel').textContent=fmt(cost);
   $('productDownLabel').textContent=noDown ? fmt(Number(enteredText)||0) : fmt(down);
+  const productMinDownPercent=cost>0?(minDown/cost)*100:0;
   $('productDownRule').textContent=noDown
     ? 'Первоначальный взнос отключён.'
     : cost>=300000
-      ? 'Обязательный минимальный взнос: 20% от себестоимости товара. Сумму можно увеличить.'
+      ? 'Обязательный минимальный взнос: '+productMinDownPercent.toLocaleString('ru-RU',{maximumFractionDigits:0})+'% от себестоимости товара. Сумму можно увеличить.'
       : 'Взнос необязателен. При желании можно внести любую сумму.';
   updateProductGuaranteeRule(cost);
   if(!validTerm(rawTerm)){
