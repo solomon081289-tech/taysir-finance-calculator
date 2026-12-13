@@ -189,6 +189,9 @@ const electronicsRatesNoDown = {
   8: 0.062, 9: 0.06, 10: 0.058, 11: 0.057, 12: 0.055
 };
 const $ = id => document.getElementById(id);
+// Храним введённые суммы отдельно от состояния переключателя.
+let savedProductDownValue = $('productDown').value;
+let savedElectronicsDownValue = $('edownInput').value;
 const fmt = n => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(Math.round(n)) + ' ₽';
 const round50 = n => n <= 0 ? 0 : Math.ceil((n - 1e-9) / 50) * 50;
 const clampCost = n => Math.min(1000000,Math.max(5000,Number(n)||5000));
@@ -283,6 +286,7 @@ function calculateProducts(commitInput=false){
   // Автоматически подставляем обязательный минимум только в пустое поле.
   // Во время набора не перезаписываем промежуточные цифры.
   if(minDown>0 && enteredText==='' && !commitInput) downInput.value=String(minDown);
+  if(!noDown && downInput.value.trim()!=='') savedProductDownValue=downInput.value;
   // Проверяем минимум и максимальную сумму после завершения ввода.
   else if(commitInput && enteredText!=='') downInput.value=String(down);
   $('productCostLabel').textContent=fmt(cost);
@@ -371,6 +375,7 @@ function calculateElectronics(commitInput=false){
   // Во время набора не перезаписываем промежуточные цифры: иначе ввод
   // суммы выше минимума сбрасывается после первой цифры.
   if(minDown>0 && enteredText==='' && !commitInput) downInput.value=String(minDown);
+  if(!noDown && downInput.value.trim()!=='') savedProductDownValue=downInput.value;
   // Проверяем и нормализуем сумму только после завершения ввода (change/blur).
   else if(commitInput && enteredText!=='') downInput.value=String(down);
 
@@ -418,21 +423,23 @@ bindReplaceOnFocus('ecost');
 bindReplaceOnFocus('edownInput');
 $('productCost').addEventListener('input',calculateProducts);
 $('productCost').addEventListener('change',()=>{if($('productCost').value.trim()!=='') $('productCost').value=String(clampCost($('productCost').value));calculateProducts();});
-$('productDown').addEventListener('input',()=>calculateProducts(false));
-$('productDown').addEventListener('change',()=>calculateProducts(true));
+$('productDown').addEventListener('input',()=>{savedProductDownValue=$('productDown').value;calculateProducts(false);});
+$('productDown').addEventListener('change',()=>{savedProductDownValue=$('productDown').value;calculateProducts(true);savedProductDownValue=$('productDown').value;});
 $('pwithDown').addEventListener('change',()=>{
-  // Галочка «Со взносом» включает поле и учитывает сумму взноса.
-  // Сохранённую сумму не обнуляем и не перезаписываем.
+  // Перед отключением сохраняем введённую сумму, при включении восстанавливаем её.
+  if(!$('pwithDown').checked){savedProductDownValue=$('productDown').value;}
+  else{$('productDown').value=savedProductDownValue;}
   calculateProducts(true);
 });
 bindTermInput('productTerm',calculateProducts);
 $('ecost').addEventListener('input',calculateElectronics);
 $('ecost').addEventListener('change',()=>{if($('ecost').value.trim()!=='') $('ecost').value=String(clampCost($('ecost').value));calculateElectronics();});
-$('edownInput').addEventListener('input',()=>calculateElectronics(false));
-$('edownInput').addEventListener('change',()=>calculateElectronics(true));
+$('edownInput').addEventListener('input',()=>{savedElectronicsDownValue=$('edownInput').value;calculateElectronics(false);});
+$('edownInput').addEventListener('change',()=>{savedElectronicsDownValue=$('edownInput').value;calculateElectronics(true);savedElectronicsDownValue=$('edownInput').value;});
 $('ewithDown').addEventListener('change',()=>{
-  // Галочка «Со взносом» включает поле и учитывает сумму взноса.
-  // Сохранённую сумму не обнуляем и не перезаписываем.
+  // Перед отключением сохраняем введённую сумму, при включении восстанавливаем её.
+  if(!$('ewithDown').checked){savedElectronicsDownValue=$('edownInput').value;}
+  else{$('edownInput').value=savedElectronicsDownValue;}
   calculateElectronics(true);
 });
 bindTermInput('eterm',calculateElectronics);
