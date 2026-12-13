@@ -495,7 +495,7 @@ function calculateProducts(commitInput=false){
   const down=noDown?0:Math.min(cost,Math.max(minDown,Number.isFinite(entered)?entered:minDown));
   // Автоматически подставляем обязательный минимум только в пустое поле.
   // Во время набора не перезаписываем промежуточные цифры.
-  if(minDown>0 && enteredText==='' && !commitInput) downInput.value=String(minDown);
+  if(minDown>0 && enteredText==='') downInput.value=String(minDown);
   if(!noDown && downInput.value.trim()!=='') savedProductDownValue=downInput.value;
   // Проверяем минимум и максимальную сумму после завершения ввода.
   else if(commitInput && enteredText!=='') downInput.value=String(down);
@@ -583,7 +583,7 @@ function calculateElectronics(commitInput=false){
   // Минимум показываем автоматически, когда поле ещё пустое.
   // Во время набора не перезаписываем промежуточные цифры: иначе ввод
   // суммы выше минимума сбрасывается после первой цифры.
-  if(minDown>0 && enteredText==='' && !commitInput) downInput.value=String(minDown);
+  if(minDown>0 && enteredText==='') downInput.value=String(minDown);
   if(!noDown && downInput.value.trim()!=='') savedElectronicsDownValue=downInput.value;
   // Проверяем и нормализуем сумму только после завершения ввода (change/blur).
   else if(commitInput && enteredText!=='') downInput.value=String(down);
