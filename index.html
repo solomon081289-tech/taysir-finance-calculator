@@ -88,7 +88,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
       <div class="field">
         <label class="no-down-toggle"><input id="pwithDown" type="checkbox"><span>Со взносом</span></label>
       </div>
-      <div class="field" id="productDownField">
+      <div class="field" id="productDownField" hidden>
         <div class="labelrow"><label for="productDown">Первоначальный взнос, ₽</label><span class="value" id="productDownLabel">0 ₽</span></div>
         <input id="productDown" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="" placeholder="Введите сумму взноса" aria-label="Первоначальный взнос за товар в рублях">
         <div class="note" id="productDownRule">Взнос необязателен. При желании можно внести любую сумму.</div>
@@ -115,7 +115,7 @@ footer{text-align:center;color:#718099;font-size:12px;margin-top:24px}
     <div class="field">
       <label class="no-down-toggle"><input id="ewithDown" type="checkbox"><span>Со взносом</span></label>
     </div>
-    <div class="field" id="electronicsDownField">
+    <div class="field" id="electronicsDownField" hidden>
       <div class="labelrow"><label for="edownInput">Первоначальный взнос, ₽</label><span class="value" id="edownMinLabel">0 ₽</span></div>
       <input id="edownInput" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="" placeholder="Введите сумму взноса" aria-label="Первоначальный взнос за электронику в рублях">
       <div class="note" id="edownRule">Минимальный взнос определяется автоматически по себестоимости.</div>
@@ -251,6 +251,7 @@ function setCategory(category){
 $('tabProducts').addEventListener('click',()=>setCategory('products'));
 $('tabElectronics').addEventListener('click',()=>setCategory('electronics'));
 function calculateProducts(commitInput=false){
+  $('productDownField').hidden=!$('pwithDown').checked;
   const rawCost=$('productCost').value.trim();
   const rawTerm=$('productTerm').value;
   if(rawCost===''){
@@ -335,6 +336,7 @@ function getElectronicsMinimumDown(cost){
   return 0;
 }
 function calculateElectronics(commitInput=false){
+  $('electronicsDownField').hidden=!$('ewithDown').checked;
   const rawCost=$('ecost').value.trim();
   const rawTerm=$('eterm').value;
   if(rawCost===''){
