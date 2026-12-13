@@ -598,10 +598,14 @@ function calculateElectronics(commitInput=false){
   downInput.max=String(cost);
   const enteredDown=effectiveNoDown?0:(enteredText===''?minDown:Number(enteredText));
   const down=effectiveNoDown?0:Math.min(cost,Math.max(minDown,Number.isFinite(enteredDown)?enteredDown:minDown));
-  // При достижении порога минимум автоматически появляется в поле.
-  // При повышении себестоимости он сразу увеличивается, если старый взнос ниже нового минимума.
-  if(!effectiveNoDown && minDown>0 && (enteredText==='' || !Number.isFinite(Number(enteredText)) || Number(enteredText)<minDown)) downInput.value=String(minDown);
-  else if(!effectiveNoDown && commitInput && enteredText!=='') downInput.value=String(down);
+  // Пока пользователь печатает, не переписываем поле: иначе первая цифра
+  // меньше минимального взноса заменяется минимумом и сумму нельзя увеличить.
+  // Минимум применяем только при пустом поле или после завершения ввода.
+  if(!effectiveNoDown && minDown>0 && (enteredText==='' || !Number.isFinite(Number(enteredText)))) {
+    if(commitInput || enteredText==='') downInput.value=String(minDown);
+  } else if(!effectiveNoDown && commitInput && enteredText!=='') {
+    downInput.value=String(down);
+  }
   // Сохраняем только нормализованную сумму.
   if(!effectiveNoDown && downInput.value.trim()!=='') savedElectronicsDownValue=downInput.value;
 
