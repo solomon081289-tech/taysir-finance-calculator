@@ -620,10 +620,9 @@ function calculateProducts(commitInput=false){
   const selectedRate = selectedProductRates[term];
   let balance;
   if(hasDown){
-    // Тариф «Со взносом»: сначала вычитаем первоначальный взнос.
-    // Наценка за каждый месяц начисляется только на финансируемый остаток.
-    const financed=Math.max(0,cost-down);
-    balance=financed*(1+selectedRate*term);
+    // Формула строго как в Excel: наценка начисляется на полную себестоимость,
+    // затем из общей суммы договора вычитается первоначальный взнос.
+    balance=Math.max(0,cost*(1+selectedRate*term)-down);
   }else{
     // Тариф «Без взноса»: отдельная таблица ставок; для товаров 5 000–9 900 ₽
     // действует специальная общая наценка за весь срок.
@@ -638,7 +637,7 @@ function calculateProducts(commitInput=false){
   const overpayment=total+down-cost;
   const monthlyMarkup = cost>=5000 && cost<=9900 && !hasDown
     ? cost*smallProductTotalMarkup[term]/term
-    : (hasDown ? Math.max(0,cost-down) : cost)*selectedRate;
+    : cost*selectedRate;
   $('productMonthlyMarkup').textContent=fmt(monthlyMarkup);
   $('productPayment').textContent=fmt(payment);
   $('productTotal').textContent=fmt(total);
