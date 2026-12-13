@@ -261,7 +261,7 @@ function calculateProducts(commitInput=false){
     $('productOver').textContent='—';
     $('productMonthlyMarkup').textContent='—';
     $('productDown').min='0';
-    $('productDown').value='';
+    $('productDownLabel').textContent=$('productDown').value.trim()===''?'—':fmt(Number($('productDown').value)||0);
     return;
   }
   const cost=clampCost(rawCost);
@@ -286,7 +286,7 @@ function calculateProducts(commitInput=false){
   // Проверяем минимум и максимальную сумму после завершения ввода.
   else if(commitInput && enteredText!=='') downInput.value=String(down);
   $('productCostLabel').textContent=fmt(cost);
-  $('productDownLabel').textContent=fmt(down);
+  $('productDownLabel').textContent=noDown ? fmt(Number(enteredText)||0) : fmt(down);
   $('productDownRule').textContent=noDown
     ? 'Первоначальный взнос отключён.'
     : cost>=300000
@@ -350,7 +350,7 @@ function calculateElectronics(commitInput=false){
     $('eover').textContent='—';
     $('emonthlyMarkup').textContent='—';
     $('edownInput').min='0';
-    $('edownInput').value='';
+    $('edownMinLabel').textContent='Сохранено: '+($('edownInput').value.trim()===''?'—':fmt(Number($('edownInput').value)||0));
     return;
   }
   const cost=clampCost(rawCost);
@@ -376,7 +376,7 @@ function calculateElectronics(commitInput=false){
 
   const ruleText=noDown?'Первоначальный взнос отключён.':cost>=150000?'Обязательный минимум: 25% от себестоимости.':cost>59999?'Обязательный минимум: 20% от себестоимости.':'Первоначальный взнос не обязателен.';
   $('ecostLabel').textContent=fmt(cost);
-  $('edownMinLabel').textContent='Минимум: '+fmt(minDown);
+  $('edownMinLabel').textContent=noDown ? 'Сохранено: '+fmt(Number(enteredText)||0) : 'Минимум: '+fmt(minDown);
   $('edownRule').textContent=noDown?ruleText:ruleText+' Сумму можно увеличить, но нельзя установить ниже минимума.';
   $('eguaranteeRule').textContent=cost>=150000
     ? '2 поручителя.'+(noDown?' Первоначальный взнос отключён.':' Минимальный взнос: 25% от себестоимости товара.')
