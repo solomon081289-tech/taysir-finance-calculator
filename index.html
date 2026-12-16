@@ -481,17 +481,29 @@ const productRatesWithDown = {
   11: 0.033,
   12: 0.0325
 };
-const productRatesRecommendedDown = {
-  3: 0.03,
-  4: 0.03,
-  5: 0.03,
-  6: 0.03,
-  7: 0.03,
-  8: 0.03,
-  9: 0.03,
-  10: 0.0295,
-  11: 0.03,
-  12: 0.0291
+const productRatesDown25to2999 = {
+  3: 0.03, 4: 0.03, 5: 0.03, 6: 0.03, 7: 0.03,
+  8: 0.03, 9: 0.03, 10: 0.0295, 11: 0.03, 12: 0.0291
+};
+const productRatesDown30to3499 = {
+  3: 0.0297, 4: 0.0297, 5: 0.0297, 6: 0.0297, 7: 0.0297,
+  8: 0.0297, 9: 0.0297, 10: 0.0292, 11: 0.0297, 12: 0.0288333333333333
+};
+const productRatesDown35to3999 = {
+  3: 0.0294, 4: 0.0294, 5: 0.0294, 6: 0.0294, 7: 0.0294,
+  8: 0.0294, 9: 0.0294, 10: 0.0289, 11: 0.0294, 12: 0.0285
+};
+const productRatesDown40to4499 = {
+  3: 0.0291, 4: 0.0291, 5: 0.0291, 6: 0.0291, 7: 0.0291,
+  8: 0.0291, 9: 0.0291, 10: 0.0286, 11: 0.0291, 12: 0.0282
+};
+const productRatesDown45to4999 = {
+  3: 0.0288, 4: 0.0288, 5: 0.0288, 6: 0.0288, 7: 0.0288,
+  8: 0.0288, 9: 0.0288, 10: 0.0283, 11: 0.0288, 12: 0.028
+};
+const productRatesDown50Plus = {
+  3: 0.0286, 4: 0.0286, 5: 0.0286, 6: 0.0286, 7: 0.0286,
+  8: 0.0286, 9: 0.0286, 10: 0.0281, 11: 0.0286, 12: 0.0278
 };
 const electronicsRatesWithDown = {
   3: 0.06, 4: 0.055, 5: 0.055, 6: 0.054, 7: 0.053,
@@ -661,12 +673,24 @@ function calculateProducts(commitInput=false){
   // Для режима «Со взносом» и режима «Без взноса» используются РАЗНЫЕ таблицы ставок.
   // Наличие взноса определяется фактической суммой, а не только состоянием чекбокса.
   const hasDown = !noDown;
-  const recommendedRateActive = hasDown && (down / cost) > 0.2499;
+  const downPercent = hasDown ? (down / cost) * 100 : 0;
+  // Выбор отдельной ставки по фактическому размеру взноса согласно админ-файлу.
+  // Ровно 50% относится к верхней тарифной группе, чтобы не оставлять границу без тарифа.
   const selectedProductRates = !hasDown
     ? productRatesNoDown
-    : recommendedRateActive
-      ? productRatesRecommendedDown
-      : productRatesWithDown;
+    : downPercent >= 50
+      ? productRatesDown50Plus
+      : downPercent >= 45
+        ? productRatesDown45to4999
+        : downPercent >= 40
+          ? productRatesDown40to4499
+          : downPercent >= 35
+            ? productRatesDown35to3999
+            : downPercent >= 30
+              ? productRatesDown30to3499
+              : downPercent >= 25
+                ? productRatesDown25to2999
+                : productRatesWithDown;
   const selectedRate = selectedProductRates[term];
   let balance;
   if(hasDown){
