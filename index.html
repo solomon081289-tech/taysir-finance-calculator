@@ -726,7 +726,7 @@ function calculateElectronics(commitInput=false){
   $('edownRule').textContent=noDown?ruleText:ruleText+' Сумму можно увеличить, но нельзя установить ниже минимума.';
   $('eguaranteeRule').textContent=cost>=ADMIN_CONFIG.electronics.twoGuarantorsFrom
     ? '2 поручителя.'+(noDown?' Первоначальный взнос отключён.':' Минимальный взнос: 25% от себестоимости товара.')
-    : cost>59999
+    : cost>=ADMIN_CONFIG.electronics.oneGuarantorFrom
       ? '1 поручитель.'+(noDown?' Первоначальный взнос отключён.':' Минимальный взнос: 20% от себестоимости товара.')
       : '';
 
