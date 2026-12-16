@@ -42,6 +42,8 @@ input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #35d07f2
 .note{font-size:12px;color:var(--muted);margin-top:13px;line-height:1.5}
 #eguaranteeRule{color:#ff3b30;font-weight:700}
 #productGuaranteeRule{color:#ff3b30;font-weight:700;font-size:14px;margin:18px 2px 0;line-height:1.65}
+.recommended-down{width:100%;border:1px solid #13813b;background:#e8f5ec;color:#126b34;border-radius:10px;padding:11px 12px;font-size:14px;font-weight:700;cursor:pointer}
+.recommended-down:disabled{opacity:.5;cursor:not-allowed}
 .electronics .value{color:#7db4ff}
 .electronics .result.main{background:#173252;border-color:#285b91;color:#dcecff}
 .electronics .result.main strong,.electronics .result.total strong{color:#80b8ff}
@@ -383,6 +385,10 @@ body.theme-electronics .card .results .result.total strong{color:#155bd5!importa
       <div class="field">
         <label class="no-down-toggle"><input id="pwithDown" type="checkbox"><span>Со взносом</span></label>
       </div>
+      <div class="field">
+        <button id="productRecommendedDown" type="button" class="recommended-down" disabled>Установить рекомендованный взнос 25%</button>
+        <div class="note" id="productRecommendedHint">Рекомендованный взнос составит 25% от себестоимости. При взносе от 25% применяется отдельный тариф.</div>
+      </div>
       <div class="field" id="productDownField">
         <div class="labelrow"><label for="productDown">Первоначальный взнос, ₽</label><span class="value" id="productDownLabel">0 ₽</span></div>
         <input id="productDown" disabled type="number" inputmode="numeric" min="0" max="1000000" step="1" value="" placeholder="Введите сумму взноса" aria-label="Первоначальный взнос за товар в рублях">
@@ -474,6 +480,18 @@ const productRatesWithDown = {
   10: 0.0335,
   11: 0.033,
   12: 0.0325
+};
+const productRatesRecommendedDown = {
+  3: 0.03,
+  4: 0.03,
+  5: 0.03,
+  6: 0.03,
+  7: 0.03,
+  8: 0.03,
+  9: 0.03,
+  10: 0.0295,
+  11: 0.03,
+  12: 0.0291
 };
 const electronicsRatesWithDown = {
   3: 0.06, 4: 0.055, 5: 0.055, 6: 0.054, 7: 0.053,
@@ -583,6 +601,8 @@ function calculateProducts(commitInput=false){
   downInput.disabled=noDown;
   downInput.setAttribute('aria-disabled',String(noDown));
   if(rawCost===''){
+    $('productRecommendedDown').disabled=true;
+    $('productRecommendedHint').textContent='Рекомендованный взнос составит 25% от себестоимости. При взносе от 25% применяется отдельный тариф.';
     $('productCostLabel').textContent='—';
     $('productDownLabel').textContent='—';
     $('productPayment').textContent='—';
@@ -594,6 +614,8 @@ function calculateProducts(commitInput=false){
     return;
   }
   const cost=clampCost(rawCost);
+  $('productRecommendedDown').disabled=false;
+  $('productRecommendedHint').textContent='Рекомендованный взнос 25%: '+fmt(cost*0.25)+'. Для взноса от 25% действует отдельная ставка.';
   // От 300 000 ₽ взнос обязателен: включаем режим автоматически.
   if(cost>=ADMIN_CONFIG.products.mandatoryDownFrom && !$('pwithDown').checked) $('pwithDown').checked=true;
   noDown=!$('pwithDown').checked;
@@ -639,7 +661,12 @@ function calculateProducts(commitInput=false){
   // Для режима «Со взносом» и режима «Без взноса» используются РАЗНЫЕ таблицы ставок.
   // Наличие взноса определяется фактической суммой, а не только состоянием чекбокса.
   const hasDown = !noDown;
-  const selectedProductRates = hasDown ? productRatesWithDown : productRatesNoDown;
+  const recommendedRateActive = hasDown && (down / cost) > 0.2499;
+  const selectedProductRates = !hasDown
+    ? productRatesNoDown
+    : recommendedRateActive
+      ? productRatesRecommendedDown
+      : productRatesWithDown;
   const selectedRate = selectedProductRates[term];
   let balance;
   if(hasDown){
@@ -770,6 +797,15 @@ $('pwithDown').addEventListener('change',()=>{
   // Перед отключением сохраняем введённую сумму, при включении восстанавливаем её.
   if(!$('pwithDown').checked){savedProductDownValue=$('productDown').value;}
   else{$('productDown').value=savedProductDownValue;}
+  calculateProducts(true);
+});
+$('productRecommendedDown').addEventListener('click',()=>{
+  const rawCost=$('productCost').value.trim();
+  if(rawCost==='') return;
+  const cost=clampCost(rawCost);
+  $('pwithDown').checked=true;
+  $('productDown').value=String(Math.ceil(cost*0.25));
+  savedProductDownValue=$('productDown').value;
   calculateProducts(true);
 });
 bindTermInput('productTerm',calculateProducts);
