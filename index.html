@@ -467,13 +467,13 @@ const productRatesWithDown = {
   3: 0.028,
   4: 0.029,
   5: 0.029,
-  6: 0.029,
-  7: 0.0295,
-  8: 0.0295,
-  9: 0.0295,
-  10: 0.0295,
-  11: 0.0295,
-  12: 0.029
+  6: 0.0295,
+  7: 0.03,
+  8: 0.031,
+  9: 0.033,
+  10: 0.035,
+  11: 0.037,
+  12: 0.038
 };
 const electronicsRatesWithDown = {
   3: 0.06, 4: 0.055, 5: 0.055, 6: 0.054, 7: 0.053,
@@ -483,13 +483,36 @@ const electronicsRatesNoDown = {
   3: 0.07, 4: 0.067, 5: 0.067, 6: 0.065, 7: 0.064,
   8: 0.062, 9: 0.06, 10: 0.058, 11: 0.057, 12: 0.055
 };
+const ADMIN_CONFIG = Object.freeze({
+  minCost: 5000,
+  maxCost: 1000000,
+  minTerm: 3,
+  maxTerm: 12,
+  paymentStep: 50,
+  products: {
+    mandatoryDownFrom: 300000,
+    mandatoryDownRate: 0.20,
+    oneGuarantorFrom: 100000,
+    twoGuarantorsFrom: 150000
+  },
+  electronics: {
+    autoDownFrom: 60000,
+    down20From: 60000,
+    down25From: 150000,
+    down20Rate: 0.20,
+    down25Rate: 0.25,
+    oneGuarantorFrom: 60000,
+    twoGuarantorsFrom: 150000
+  },
+  smallProducts: { minCost: 5000, maxCost: 9900 }
+});
 const $ = id => document.getElementById(id);
 // Храним введённые суммы отдельно от состояния переключателя.
 let savedProductDownValue = $('productDown').value;
 let savedElectronicsDownValue = $('edownInput').value;
 const fmt = n => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(Math.round(n)) + ' ₽';
-const round50 = n => n <= 0 ? 0 : Math.ceil((n - 1e-9) / 50) * 50;
-const clampCost = n => Math.min(1000000,Math.max(5000,Number(n)||5000));
+const round50 = n => n <= 0 ? 0 : Math.ceil((n - 1e-9) / ADMIN_CONFIG.paymentStep) * ADMIN_CONFIG.paymentStep;
+const clampCost = n => Math.min(ADMIN_CONFIG.maxCost,Math.max(ADMIN_CONFIG.minCost,Number(n)||ADMIN_CONFIG.minCost));
 function monthLabel(month){
   if(month===1) return 'месяц';
   if(month>=2 && month<=4) return 'месяца';
@@ -497,7 +520,7 @@ function monthLabel(month){
 }
 function validTerm(value){
   const term=Number(value);
-  return value!=='' && Number.isInteger(term) && term>=3 && term<=12;
+  return value!=='' && Number.isInteger(term) && term>=ADMIN_CONFIG.minTerm && term<=ADMIN_CONFIG.maxTerm;
 }
 // При фокусе выделяем всё текущее значение: следующий ввод заменяет его, как в Excel.
 function bindReplaceOnFocus(id){
@@ -529,11 +552,11 @@ function bindTermInput(id,calculate){
 }
 
 function updateProductGuaranteeRule(cost){
-  $('productGuaranteeRule').textContent = cost>=300000
+  $('productGuaranteeRule').textContent = cost>=ADMIN_CONFIG.products.mandatoryDownFrom
     ? 'Условия: 2 поручителя и минимальный взнос 20% от себестоимости товара.'
-    : cost>=150000
+    : cost>=ADMIN_CONFIG.products.twoGuarantorsFrom
       ? 'Условия: 2 поручителя.'
-      : cost>=100000
+      : cost>=ADMIN_CONFIG.products.oneGuarantorFrom
         ? 'Условия: 1 поручитель.'
         : 'Условия: без поручителя, без взноса.';
 }
@@ -572,13 +595,13 @@ function calculateProducts(commitInput=false){
   }
   const cost=clampCost(rawCost);
   // От 300 000 ₽ взнос обязателен: включаем режим автоматически.
-  if(cost>=300000 && !$('pwithDown').checked) $('pwithDown').checked=true;
+  if(cost>=ADMIN_CONFIG.products.mandatoryDownFrom && !$('pwithDown').checked) $('pwithDown').checked=true;
   noDown=!$('pwithDown').checked;
   downField.classList.toggle('is-disabled',noDown);
   downInput.disabled=noDown;
   downInput.setAttribute('aria-disabled',String(noDown));
   const effectiveNoDown=noDown;
-  const minDown=effectiveNoDown?0:(cost>=300000?Math.ceil(cost*0.20):0);
+  const minDown=effectiveNoDown?0:(cost>=ADMIN_CONFIG.products.mandatoryDownFrom?Math.ceil(cost*ADMIN_CONFIG.products.mandatoryDownRate):0);
   const enteredText=downInput.value.trim();
   downInput.min=String(minDown);
   downInput.max=String(cost);
@@ -601,7 +624,7 @@ function calculateProducts(commitInput=false){
   const productMinDownPercent=cost>0?(minDown/cost)*100:0;
   $('productDownRule').textContent=noDown
     ? 'Первоначальный взнос отключён.'
-    : cost>=300000
+    : cost>=ADMIN_CONFIG.products.mandatoryDownFrom
       ? 'Обязательный минимальный взнос: '+productMinDownPercent.toLocaleString('ru-RU',{maximumFractionDigits:0})+'% от себестоимости товара. Сумму можно увеличить.'
       : 'Взнос необязателен. При желании можно внести любую сумму.';
   updateProductGuaranteeRule(cost);
@@ -626,7 +649,7 @@ function calculateProducts(commitInput=false){
   }else{
     // Тариф «Без взноса»: отдельная таблица ставок; для товаров 5 000–9 900 ₽
     // действует специальная общая наценка за весь срок.
-    const totalMarkup = cost>=5000 && cost<=9900 ? smallProductTotalMarkup[term] : selectedRate*term;
+    const totalMarkup = cost>=ADMIN_CONFIG.smallProducts.minCost && cost<=ADMIN_CONFIG.smallProducts.maxCost ? smallProductTotalMarkup[term] : selectedRate*term;
     const price=cost*(1+totalMarkup);
     balance=Math.max(0,price);
   }
@@ -644,8 +667,8 @@ function calculateProducts(commitInput=false){
   $('productOver').textContent=fmt(overpayment);
 }
 function getElectronicsMinimumDown(cost){
-  if(cost>=150000) return Math.ceil(cost*0.25);
-  if(cost>59999) return Math.ceil(cost*0.20);
+  if(cost>=ADMIN_CONFIG.electronics.down25From) return Math.ceil(cost*ADMIN_CONFIG.electronics.down25Rate);
+  if(cost>=ADMIN_CONFIG.electronics.down20From) return Math.ceil(cost*ADMIN_CONFIG.electronics.down20Rate);
   return 0;
 }
 function calculateElectronics(commitInput=false){
@@ -673,7 +696,7 @@ function calculateElectronics(commitInput=false){
   }
   const cost=clampCost(rawCost);
   // Для электроники от 60 000 ₽ взнос обязателен: включаем его автоматически.
-  if(cost>59999 && !$('ewithDown').checked) $('ewithDown').checked=true;
+  if(cost>=ADMIN_CONFIG.electronics.autoDownFrom && !$('ewithDown').checked) $('ewithDown').checked=true;
   noDown=!$('ewithDown').checked;
   downField.classList.toggle('is-disabled',noDown);
   downInput.disabled=noDown;
@@ -696,12 +719,12 @@ function calculateElectronics(commitInput=false){
   // Сохраняем только нормализованную сумму.
   if(!effectiveNoDown && downInput.value.trim()!=='') savedElectronicsDownValue=downInput.value;
 
-  const ruleText=noDown?'Первоначальный взнос отключён.':cost>=150000?'Обязательный минимум: 25% от себестоимости.':cost>59999?'Обязательный минимум: 20% от себестоимости.':'Первоначальный взнос не обязателен.';
+  const ruleText=noDown?'Первоначальный взнос отключён.':cost>=ADMIN_CONFIG.electronics.down25From?'Обязательный минимум: 25% от себестоимости.':cost>=ADMIN_CONFIG.electronics.down20From?'Обязательный минимум: 20% от себестоимости.':'Первоначальный взнос не обязателен.';
   $('ecostLabel').textContent=fmt(cost);
   const minDownPercent=cost>0?(minDown/cost)*100:0;
   $('edownMinLabel').textContent=noDown ? 'Сохранено: '+fmt(Number(enteredText)||0) : 'Минимум: '+minDownPercent.toLocaleString('ru-RU',{maximumFractionDigits:0})+'%';
   $('edownRule').textContent=noDown?ruleText:ruleText+' Сумму можно увеличить, но нельзя установить ниже минимума.';
-  $('eguaranteeRule').textContent=cost>=150000
+  $('eguaranteeRule').textContent=cost>=ADMIN_CONFIG.electronics.twoGuarantorsFrom
     ? '2 поручителя.'+(noDown?' Первоначальный взнос отключён.':' Минимальный взнос: 25% от себестоимости товара.')
     : cost>59999
       ? '1 поручитель.'+(noDown?' Первоначальный взнос отключён.':' Минимальный взнос: 20% от себестоимости товара.')
