@@ -468,12 +468,12 @@ const productRatesWithDown = {
   4: 0.029,
   5: 0.029,
   6: 0.0295,
-  7: 0.03,
-  8: 0.031,
-  9: 0.033,
-  10: 0.035,
-  11: 0.037,
-  12: 0.038
+  7: 0.033,
+  8: 0.033,
+  9: 0.034,
+  10: 0.0335,
+  11: 0.031,
+  12: 0.03
 };
 const electronicsRatesWithDown = {
   3: 0.06, 4: 0.055, 5: 0.055, 6: 0.054, 7: 0.053,
@@ -501,7 +501,7 @@ const ADMIN_CONFIG = Object.freeze({
     down25From: 150000,
     down20Rate: 0.20,
     down25Rate: 0.25,
-    oneGuarantorFrom: 60000,
+    oneGuarantorAbove: 60000,
     twoGuarantorsFrom: 150000
   },
   smallProducts: { minCost: 5000, maxCost: 9900 }
@@ -658,7 +658,7 @@ function calculateProducts(commitInput=false){
   // Показываем сумму оставшихся платежей; переплата считается с учётом уже внесённого взноса.
   const total=payment*term;
   const overpayment=total+down-cost;
-  const monthlyMarkup = cost>=5000 && cost<=9900 && !hasDown
+  const monthlyMarkup = cost>=ADMIN_CONFIG.smallProducts.minCost && cost<=ADMIN_CONFIG.smallProducts.maxCost && !hasDown
     ? cost*smallProductTotalMarkup[term]/term
     : cost*selectedRate;
   $('productMonthlyMarkup').textContent=fmt(monthlyMarkup);
@@ -668,7 +668,7 @@ function calculateProducts(commitInput=false){
 }
 function getElectronicsMinimumDown(cost){
   if(cost>=ADMIN_CONFIG.electronics.down25From) return Math.ceil(cost*ADMIN_CONFIG.electronics.down25Rate);
-  if(cost>=ADMIN_CONFIG.electronics.down20From) return Math.ceil(cost*ADMIN_CONFIG.electronics.down20Rate);
+  if(cost>ADMIN_CONFIG.electronics.down20From) return Math.ceil(cost*ADMIN_CONFIG.electronics.down20Rate);
   return 0;
 }
 function calculateElectronics(commitInput=false){
@@ -719,14 +719,14 @@ function calculateElectronics(commitInput=false){
   // Сохраняем только нормализованную сумму.
   if(!effectiveNoDown && downInput.value.trim()!=='') savedElectronicsDownValue=downInput.value;
 
-  const ruleText=noDown?'Первоначальный взнос отключён.':cost>=ADMIN_CONFIG.electronics.down25From?'Обязательный минимум: 25% от себестоимости.':cost>=ADMIN_CONFIG.electronics.down20From?'Обязательный минимум: 20% от себестоимости.':'Первоначальный взнос не обязателен.';
+  const ruleText=noDown?'Первоначальный взнос отключён.':cost>=ADMIN_CONFIG.electronics.down25From?'Обязательный минимум: 25% от себестоимости.':cost>ADMIN_CONFIG.electronics.down20From?'Обязательный минимум: 20% от себестоимости.':'Первоначальный взнос не обязателен.';
   $('ecostLabel').textContent=fmt(cost);
   const minDownPercent=cost>0?(minDown/cost)*100:0;
   $('edownMinLabel').textContent=noDown ? 'Сохранено: '+fmt(Number(enteredText)||0) : 'Минимум: '+minDownPercent.toLocaleString('ru-RU',{maximumFractionDigits:0})+'%';
   $('edownRule').textContent=noDown?ruleText:ruleText+' Сумму можно увеличить, но нельзя установить ниже минимума.';
   $('eguaranteeRule').textContent=cost>=ADMIN_CONFIG.electronics.twoGuarantorsFrom
     ? '2 поручителя.'+(noDown?' Первоначальный взнос отключён.':' Минимальный взнос: 25% от себестоимости товара.')
-    : cost>=ADMIN_CONFIG.electronics.oneGuarantorFrom
+    : cost>ADMIN_CONFIG.electronics.oneGuarantorAbove
       ? '1 поручитель.'+(noDown?' Первоначальный взнос отключён.':' Минимальный взнос: 20% от себестоимости товара.')
       : '';
 
