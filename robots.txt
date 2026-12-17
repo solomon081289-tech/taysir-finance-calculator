@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://calculato-r-mahdi.vercel.app/sitemap.xml
