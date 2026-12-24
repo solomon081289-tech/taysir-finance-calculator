@@ -854,7 +854,7 @@ function calculateProducts(commitInput=false){
     : cost*selectedRate;
   $('productMonthlyMarkup').textContent=fmt(monthlyMarkup);
   $('productPayment').textContent=fmt(payment);
-  $('productTotal').textContent=fmt(total);
+  $('productTotal').textContent=fmt(total+down);
   $('productOver').textContent=fmt(overpayment);
 }
 function getElectronicsMinimumDown(cost){
