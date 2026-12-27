@@ -422,7 +422,7 @@ body.theme-electronics #electronicsPanel .results .result:has(#eover) strong{
       <h2>Товары · Расчёт рассрочки</h2>
       <div class="field">
         <div class="labelrow"><label for="productCost">Себестоимость товара</label><span class="value" id="productCostLabel">—</span></div>
-        <input id="productCost" type="number" inputmode="numeric" min="5000" max="1700000" step="1" placeholder="Введите себестоимость" value="" aria-label="Себестоимость товара в рублях">
+        <input id="productCost" type="number" inputmode="numeric" min="5000" max="2000000" step="1" placeholder="Введите себестоимость" value="" aria-label="Себестоимость товара в рублях">
       </div>
       <div class="field">
         <label class="no-down-toggle"><input id="pwithDown" type="checkbox"><span>Со взносом</span></label>
@@ -433,7 +433,7 @@ body.theme-electronics #electronicsPanel .results .result:has(#eover) strong{
       </div>
       <div class="field" id="productDownField">
         <div class="labelrow"><label for="productDown">Первоначальный взнос, ₽</label><span class="value" id="productDownLabel">0 ₽</span></div>
-        <input id="productDown" disabled type="number" inputmode="numeric" min="0" max="1700000" step="1" value="" placeholder="Введите сумму взноса" aria-label="Первоначальный взнос за товар в рублях">
+        <input id="productDown" disabled type="number" inputmode="numeric" min="0" max="2000000" step="1" value="" placeholder="Введите сумму взноса" aria-label="Первоначальный взнос за товар в рублях">
         <div class="note" id="productDownRule">Взнос необязателен. При желании можно внести любую сумму.</div>
       </div>
       <div class="field"><div class="labelrow"><label for="productTerm">Срок рассрочки</label></div><input id="productTerm" type="text" inputmode="numeric" pattern="3|4|5|6|7|8|9|10|11|12" maxlength="2" placeholder="3–12 месяцев" aria-label="Срок рассрочки в месяцах" autocomplete="off"></div>
@@ -650,7 +650,7 @@ const electronicsRatesNoDown = {
 const ADMIN_CONFIG = Object.freeze({
   minCost: 5000,
   maxCost: 1000000,
-  productMaxCost: 1700000,
+  productMaxCost: 2000000,
   minTerm: 3,
   maxTerm: 12,
   paymentStep: 50,
