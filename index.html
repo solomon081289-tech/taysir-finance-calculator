@@ -422,7 +422,7 @@ body.theme-electronics #electronicsPanel .results .result:has(#eover) strong{
       <h2>Товары · Расчёт рассрочки</h2>
       <div class="field">
         <div class="labelrow"><label for="productCost">Себестоимость товара</label><span class="value" id="productCostLabel">—</span></div>
-        <input id="productCost" type="number" inputmode="numeric" min="5000" max="1000000" step="1" placeholder="Введите себестоимость" value="" aria-label="Себестоимость товара в рублях">
+        <input id="productCost" type="number" inputmode="numeric" min="5000" max="1500000" step="1" placeholder="Введите себестоимость" value="" aria-label="Себестоимость товара в рублях">
       </div>
       <div class="field">
         <label class="no-down-toggle"><input id="pwithDown" type="checkbox"><span>Со взносом</span></label>
@@ -433,7 +433,7 @@ body.theme-electronics #electronicsPanel .results .result:has(#eover) strong{
       </div>
       <div class="field" id="productDownField">
         <div class="labelrow"><label for="productDown">Первоначальный взнос, ₽</label><span class="value" id="productDownLabel">0 ₽</span></div>
-        <input id="productDown" disabled type="number" inputmode="numeric" min="0" max="1000000" step="1" value="" placeholder="Введите сумму взноса" aria-label="Первоначальный взнос за товар в рублях">
+        <input id="productDown" disabled type="number" inputmode="numeric" min="0" max="1500000" step="1" value="" placeholder="Введите сумму взноса" aria-label="Первоначальный взнос за товар в рублях">
         <div class="note" id="productDownRule">Взнос необязателен. При желании можно внести любую сумму.</div>
       </div>
       <div class="field"><div class="labelrow"><label for="productTerm">Срок рассрочки</label></div><input id="productTerm" type="text" inputmode="numeric" pattern="3|4|5|6|7|8|9|10|11|12" maxlength="2" placeholder="3–12 месяцев" aria-label="Срок рассрочки в месяцах" autocomplete="off"></div>
@@ -650,6 +650,7 @@ const electronicsRatesNoDown = {
 const ADMIN_CONFIG = Object.freeze({
   minCost: 5000,
   maxCost: 1000000,
+  productMaxCost: 1500000,
   minTerm: 3,
   maxTerm: 12,
   paymentStep: 50,
@@ -677,6 +678,7 @@ let savedElectronicsDownValue = $('edownInput').value;
 const fmt = n => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(Math.round(n)) + ' ₽';
 const round50 = n => n <= 0 ? 0 : Math.ceil((n - 1e-9) / ADMIN_CONFIG.paymentStep) * ADMIN_CONFIG.paymentStep;
 const clampCost = n => Math.min(ADMIN_CONFIG.maxCost,Math.max(ADMIN_CONFIG.minCost,Number(n)||ADMIN_CONFIG.minCost));
+const clampProductCost = n => Math.min(ADMIN_CONFIG.productMaxCost,Math.max(ADMIN_CONFIG.minCost,Number(n)||ADMIN_CONFIG.minCost));
 function monthLabel(month){
   if(month===1) return 'месяц';
   if(month>=2 && month<=4) return 'месяца';
@@ -759,7 +761,7 @@ function calculateProducts(commitInput=false){
     $('productDownLabel').textContent=$('productDown').value.trim()===''?'—':fmt(Number($('productDown').value)||0);
     return;
   }
-  const cost=clampCost(rawCost);
+  const cost=clampProductCost(rawCost);
   $('productRecommendedDown').disabled=false;
   $('productRecommendedHint').textContent='Рекомендованный взнос 25%: '+fmt(cost*0.25)+'. Для взноса от 25% действует отдельная ставка.';
   // От 300 000 ₽ взнос обязателен: включаем режим автоматически.
@@ -954,7 +956,7 @@ bindReplaceOnFocus('productDown');
 bindReplaceOnFocus('ecost');
 bindReplaceOnFocus('edownInput');
 $('productCost').addEventListener('input',calculateProducts);
-$('productCost').addEventListener('change',()=>{if($('productCost').value.trim()!=='') $('productCost').value=String(clampCost($('productCost').value));calculateProducts();});
+$('productCost').addEventListener('change',()=>{if($('productCost').value.trim()!=='') $('productCost').value=String(clampProductCost($('productCost').value));calculateProducts();});
 $('productDown').addEventListener('input',()=>{savedProductDownValue=$('productDown').value;calculateProducts(false);});
 $('productDown').addEventListener('change',()=>{savedProductDownValue=$('productDown').value;calculateProducts(true);savedProductDownValue=$('productDown').value;});
 $('pwithDown').addEventListener('change',()=>{
@@ -966,7 +968,7 @@ $('pwithDown').addEventListener('change',()=>{
 $('productRecommendedDown').addEventListener('click',()=>{
   const rawCost=$('productCost').value.trim();
   if(rawCost==='') return;
-  const cost=clampCost(rawCost);
+  const cost=clampProductCost(rawCost);
   $('pwithDown').checked=true;
   $('productDown').value=String(Math.ceil(cost*0.25));
   savedProductDownValue=$('productDown').value;
