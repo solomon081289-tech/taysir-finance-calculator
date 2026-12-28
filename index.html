@@ -506,9 +506,9 @@ const smallProductTotalMarkup = {  3: 0.234,
   12: 0.78
 };
 const productRatesWithDown = {
-  3: 0.028,
-  4: 0.029,
-  5: 0.029,
+  3: 0.029,
+  4: 0.0295,
+  5: 0.0295,
   6: 0.0295,
   7: 0.033,
   8: 0.033,
@@ -797,22 +797,47 @@ function calculateProducts(commitInput=false){
     return;
   }
   const term=Number(rawTerm);
-  // Для категории «ТОВАРЫ» базовый тариф всегда определяется сроком без взноса.
-  // Добровольный взнос уменьшает остаток договора, но НЕ меняет ставку и наценку
-  // на полную себестоимость товара.
+  // Выбираем тариф товаров по фактической доле первоначального взноса.
+  // Процент наценки во всех режимах начисляется на полную себестоимость.
   const hasDown = !noDown;
-  const selectedRate = productRatesNoDown[term];
+  const downPercent = cost > 0 ? (down / cost) * 100 : 0;
+  let selectedRate;
+  if (!hasDown) {
+    selectedRate = productRatesNoDown[term];
+  } else if (downPercent < 25) {
+    selectedRate = productRatesWithDown[term];
+  } else if (downPercent < 30) {
+    selectedRate = productRatesDown25to2999[term];
+  } else if (downPercent < 35) {
+    selectedRate = productRatesDown30to3499[term];
+  } else if (downPercent < 40) {
+    selectedRate = productRatesDown35to3999[term];
+  } else if (downPercent < 45) {
+    selectedRate = productRatesDown40to4499[term];
+  } else if (downPercent < 50) {
+    selectedRate = productRatesDown45to4999[term];
+  } else if (downPercent < 55) {
+    selectedRate = productRatesDown50to5499[term];
+  } else if (downPercent < 60) {
+    selectedRate = productRatesDown55to5999[term];
+  } else if (downPercent < 65) {
+    selectedRate = productRatesDown60to6499[term];
+  } else {
+    // В исходном коде и тарифном наборе последний диапазон представлен
+    // таблицей productRatesDown65Plus.
+    selectedRate = productRatesDown65Plus[term];
+  }
+
   let balance;
-  if(hasDown){
-    // Сначала наценка начисляется на полную себестоимость товара,
-    // затем первоначальный взнос вычитается из общей суммы договора.
-    balance=Math.max(0,cost*(1+selectedRate*term)-down);
-  }else{
-    // Тариф «Без взноса»: отдельная таблица ставок; для товаров 5 000–9 900 ₽
-    // действует специальная общая наценка за весь срок.
-    const totalMarkup = cost>=ADMIN_CONFIG.smallProducts.minCost && cost<=ADMIN_CONFIG.smallProducts.maxCost ? smallProductTotalMarkup[term] : selectedRate*term;
-    const price=cost*(1+totalMarkup);
-    balance=Math.max(0,price);
+  if (hasDown) {
+    // Наценка начисляется на всю себестоимость, затем взнос вычитается.
+    balance = Math.max(0, cost * (1 + selectedRate * term) - down);
+  } else {
+    // Для товаров 5 000–9 900 ₽ без взноса действует отдельная общая наценка.
+    const totalMarkup = cost >= ADMIN_CONFIG.smallProducts.minCost && cost <= ADMIN_CONFIG.smallProducts.maxCost
+      ? smallProductTotalMarkup[term]
+      : selectedRate * term;
+    balance = Math.max(0, cost * (1 + totalMarkup));
   }
   const payment=balance>0?round50(balance/term):0;
   // В режиме со взносом итоговая сумма к оплате после взноса уменьшается на его размер.
@@ -902,11 +927,11 @@ function calculateElectronics(commitInput=false){
   }
   const term=Number(rawTerm);
   const rate=noDown?electronicsRatesNoDown[term]:electronicsRatesWithDown[term];
-  // Наценка электроники начисляется только на остаток после первоначального взноса.
-  const financed=Math.max(0,cost-down);
-  const markedPrice=financed*(1+rate*term);
-  const balance=markedPrice;
-  $('emonthlyMarkup').textContent=fmt(financed*rate);
+  // Наценка электроники начисляется на полную себестоимость.
+  // Первоначальный взнос вычитается из итоговой суммы договора после начисления наценки.
+  const markedPrice = cost * (1 + rate * term);
+  const balance = Math.max(0, markedPrice - down);
+  $('emonthlyMarkup').textContent=fmt(cost * rate);
   const payment=round50(balance/term);
   const installments=payment*term;
   const total=down+installments;
