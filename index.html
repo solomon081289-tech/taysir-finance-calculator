@@ -249,7 +249,6 @@ body.theme-products .category-switch button#tabProducts.active{
  .card .results .result{font-size:12px;padding:8px 3px}
  .card .results .result.main strong{font-size:30px}}
 
-
 /* Monthly payment amount uses the same visual treatment as the contract total */
 .card .results .result.main{
  display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -497,8 +496,7 @@ const productRatesNoDown = {
   10: 0.0395,
   11: 0.03959090909090909,
   12: 0.03716666666666667};
-const smallProductTotalMarkup = {
-  3: 0.234,
+const smallProductTotalMarkup = {  3: 0.234,
   4: 0.308,
   5: 0.375,
   6: 0.435,
@@ -747,8 +745,7 @@ function calculateProducts(commitInput=false){
   downInput.disabled=noDown;
   downInput.setAttribute('aria-disabled',String(noDown));  if(rawCost===''){
     $('productRecommendedDown').disabled=true;
-    $('productRecommendedHint').textContent='Рекомендованный взнос составит 25% от себестоимости. При взносе от 25% применяется отдельный тариф.';
-    $('productCostLabel').textContent='—';
+    $('productRecommendedHint').textContent='Рекомендованный взнос составит 25% от себестоимости. При взносе от 25% применяется отдельный тариф.';    $('productCostLabel').textContent='—';
     $('productDownLabel').textContent='—';
     $('productPayment').textContent='—';
     $('productTotal').textContent='—';
@@ -932,7 +929,8 @@ bindReplaceOnFocus('edownInput');
 $('productCost').addEventListener('input',calculateProducts);
 $('productCost').addEventListener('change',()=>{if($('productCost').value.trim()!=='') $('productCost').value=String(clampProductCost($('productCost').value));calculateProducts();});
 $('productDown').addEventListener('input',()=>{savedProductDownValue=$('productDown').value;calculateProducts(false);});
-$('productDown').addEventListener('change',()=>{savedProductDownValue=$('productDown').value;calculateProducts(true);savedProductDownValue=$('productDown').value;});
+$('productDown').addEventListener('change',()=>{calculateProducts(true);savedProductDownValue=$('productDown').value;});
+$('productDown').addEventListener('blur',()=>{calculateProducts(true);savedProductDownValue=$('productDown').value;});
 $('pwithDown').addEventListener('change',()=>{
   // Перед отключением сохраняем введённую сумму, при включении восстанавливаем её.
   if(!$('pwithDown').checked){savedProductDownValue=$('productDown').value;}
