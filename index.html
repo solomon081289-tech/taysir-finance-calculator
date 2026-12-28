@@ -247,8 +247,7 @@ body.theme-products .category-switch button#tabProducts.active{
  .card .field{margin-bottom:13px}
  .card .results{display:block;margin-top:8px;padding:10px}
  .card .results .result{font-size:12px;padding:8px 3px}
- .card .results .result.main strong{font-size:30px}
-}
+ .card .results .result.main strong{font-size:30px}}
 
 
 /* Monthly payment amount uses the same visual treatment as the contract total */
@@ -497,8 +496,7 @@ const productRatesNoDown = {
   9: 0.03988888888888889,
   10: 0.0395,
   11: 0.03959090909090909,
-  12: 0.03716666666666667
-};
+  12: 0.03716666666666667};
 const smallProductTotalMarkup = {
   3: 0.234,
   4: 0.308,
@@ -747,8 +745,7 @@ function calculateProducts(commitInput=false){
   const downField=$('productDownField');
   downField.classList.toggle('is-disabled',noDown);
   downInput.disabled=noDown;
-  downInput.setAttribute('aria-disabled',String(noDown));
-  if(rawCost===''){
+  downInput.setAttribute('aria-disabled',String(noDown));  if(rawCost===''){
     $('productRecommendedDown').disabled=true;
     $('productRecommendedHint').textContent='Рекомендованный взнос составит 25% от себестоимости. При взносе от 25% применяется отдельный тариф.';
     $('productCostLabel').textContent='—';
@@ -806,34 +803,11 @@ function calculateProducts(commitInput=false){
     return;
   }
   const term=Number(rawTerm);
-  // Для режима «Со взносом» и режима «Без взноса» используются РАЗНЫЕ таблицы ставок.
-  // Наличие взноса определяется фактической суммой, а не только состоянием чекбокса.
+  // Для категории «ТОВАРЫ» базовый тариф всегда определяется сроком без взноса.
+  // Добровольный взнос уменьшает остаток договора, но НЕ меняет ставку и наценку
+  // на полную себестоимость товара.
   const hasDown = !noDown;
-  const downPercent = hasDown ? (down / cost) * 100 : 0;
-  // Выбор отдельной ставки по фактическому размеру взноса согласно админ-файлу.
-  // Диапазон 65–70% использует тарифный столбец «свыше 70%» по согласованию.
-  const selectedProductRates = !hasDown
-    ? productRatesNoDown
-    : downPercent >= 65
-      ? productRatesDown65Plus
-      : downPercent >= 60
-        ? productRatesDown60to6499
-        : downPercent >= 55
-          ? productRatesDown55to5999
-          : downPercent >= 50
-            ? productRatesDown50to5499
-            : downPercent >= 45
-              ? productRatesDown45to4999
-              : downPercent >= 40
-                ? productRatesDown40to4499
-                : downPercent >= 35
-                  ? productRatesDown35to3999
-                  : downPercent >= 30
-                    ? productRatesDown30to3499
-                    : downPercent >= 25
-                      ? productRatesDown25to2999
-                      : productRatesWithDown;
-  const selectedRate = selectedProductRates[term];
+  const selectedRate = productRatesNoDown[term];
   let balance;
   if(hasDown){
     // Сначала наценка начисляется на полную себестоимость товара,
