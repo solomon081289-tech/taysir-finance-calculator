@@ -247,8 +247,7 @@ body.theme-products .category-switch button#tabProducts.active{
  .card .field{margin-bottom:13px}
  .card .results{display:block;margin-top:8px;padding:10px}
  .card .results .result{font-size:12px;padding:8px 3px}
- .card .results .result.main strong{font-size:30px}}/* Monthly payment amount uses the same visual treatment as the contract total */
-.card .results .result.main{
+ .card .results .result.main strong{font-size:30px}}/* Monthly payment amount uses the same visual treatment as the contract total */.card .results .result.main{
  display:flex;align-items:center;justify-content:space-between;gap:12px;
  text-align:left;background:transparent;border:0;border-radius:0;
  border-bottom:1px solid rgba(224,174,62,.16);
@@ -497,8 +496,7 @@ const productRatesNoDown = {
 const smallProductTotalMarkup = {  3: 0.234,
   4: 0.308,  5: 0.375,
   6: 0.435,  7: 0.49,
-  8: 0.552,
-  9: 0.612,
+  8: 0.552,  9: 0.612,
   10: 0.67,
   11: 0.726,
   12: 0.78
@@ -747,8 +745,7 @@ function calculateProducts(commitInput=false){
     $('productOver').textContent='—';
     $('productMonthlyMarkup').textContent='—';    $('productDown').min='0';
     $('productDownLabel').textContent=$('productDown').value.trim()===''?'—':fmt(Number($('productDown').value)||0);
-    return;
-  }
+    return;  }
   const cost=clampProductCost(rawCost);
   $('productRecommendedDown').disabled=false;
   $('productRecommendedHint').textContent='Рекомендованный взнос 25%: '+fmt(cost*0.25)+'. Для взноса от 25% действует отдельная ставка.';
@@ -797,7 +794,9 @@ function calculateProducts(commitInput=false){
   // Для категории «ТОВАРЫ» ставка зависит только от срока.
   // Добровольный первоначальный взнос не меняет тариф и не уменьшает наценку
   // на полную себестоимость товара.
-  const hasDown = !noDown;
+  // Галочка только разрешает ввод взноса. Финансовый расчёт меняется
+  // исключительно когда введена фактическая сумма первоначального взноса.
+  const hasDown = down > 0;
   const selectedRate = productRatesNoDown[term];
 
   let balance;
