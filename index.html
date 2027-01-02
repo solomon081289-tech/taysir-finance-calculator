@@ -247,8 +247,7 @@ body.theme-products .category-switch button#tabProducts.active{
  .card .field{margin-bottom:13px}
  .card .results{display:block;margin-top:8px;padding:10px}
  .card .results .result{font-size:12px;padding:8px 3px}
- .card .results .result.main strong{font-size:30px}}
-/* Monthly payment amount uses the same visual treatment as the contract total */
+ .card .results .result.main strong{font-size:30px}}/* Monthly payment amount uses the same visual treatment as the contract total */
 .card .results .result.main{
  display:flex;align-items:center;justify-content:space-between;gap:12px;
  text-align:left;background:transparent;border:0;border-radius:0;
@@ -497,8 +496,7 @@ const productRatesNoDown = {
   12: 0.03716666666666667};
 const smallProductTotalMarkup = {  3: 0.234,
   4: 0.308,  5: 0.375,
-  6: 0.435,
-  7: 0.49,
+  6: 0.435,  7: 0.49,
   8: 0.552,
   9: 0.612,
   10: 0.67,
@@ -747,8 +745,7 @@ function calculateProducts(commitInput=false){
     $('productDownLabel').textContent='—';
     $('productPayment').textContent='—';    $('productTotal').textContent='—';
     $('productOver').textContent='—';
-    $('productMonthlyMarkup').textContent='—';
-    $('productDown').min='0';
+    $('productMonthlyMarkup').textContent='—';    $('productDown').min='0';
     $('productDownLabel').textContent=$('productDown').value.trim()===''?'—':fmt(Number($('productDown').value)||0);
     return;
   }
@@ -797,36 +794,11 @@ function calculateProducts(commitInput=false){
     return;
   }
   const term=Number(rawTerm);
-  // Выбираем тариф товаров по фактической доле первоначального взноса.
-  // Процент наценки во всех режимах начисляется на полную себестоимость.
+  // Для категории «ТОВАРЫ» ставка зависит только от срока.
+  // Добровольный первоначальный взнос не меняет тариф и не уменьшает наценку
+  // на полную себестоимость товара.
   const hasDown = !noDown;
-  const downPercent = cost > 0 ? (down / cost) * 100 : 0;
-  let selectedRate;
-  if (!hasDown) {
-    selectedRate = productRatesNoDown[term];
-  } else if (downPercent < 25) {
-    selectedRate = productRatesWithDown[term];
-  } else if (downPercent < 30) {
-    selectedRate = productRatesDown25to2999[term];
-  } else if (downPercent < 35) {
-    selectedRate = productRatesDown30to3499[term];
-  } else if (downPercent < 40) {
-    selectedRate = productRatesDown35to3999[term];
-  } else if (downPercent < 45) {
-    selectedRate = productRatesDown40to4499[term];
-  } else if (downPercent < 50) {
-    selectedRate = productRatesDown45to4999[term];
-  } else if (downPercent < 55) {
-    selectedRate = productRatesDown50to5499[term];
-  } else if (downPercent < 60) {
-    selectedRate = productRatesDown55to5999[term];
-  } else if (downPercent < 65) {
-    selectedRate = productRatesDown60to6499[term];
-  } else {
-    // В исходном коде и тарифном наборе последний диапазон представлен
-    // таблицей productRatesDown65Plus.
-    selectedRate = productRatesDown65Plus[term];
-  }
+  const selectedRate = productRatesNoDown[term];
 
   let balance;
   if (hasDown) {
